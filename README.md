@@ -4,6 +4,10 @@
 
 We built these checks at Deftrouter to answer three questions before spending another credit. Does a different reference change the quote? Did a disconnected job finish? Will the delivered frame still show the offer?
 
+## Run a local check
+
+[MP4 preflight](preflight.md) reads a local file and writes a compact JSON report with caption drift, key packet offset and crop geometry. Python and ffprobe are required.
+
 ## Three places to start
 
 * [Compare the cost of adding a five or six second reference](diagnostics/reference-crossover.md). A lower price per second can produce a higher total.
