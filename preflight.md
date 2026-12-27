@@ -4,7 +4,7 @@
 
 One local JSON report answers three delivery questions. How far into this file is the first key video packet? Does rounding each packet duration introduce drift? Which rectangle survives a centered crop? The source clip stays on your computer.
 
-Use Python 3.10 or newer and an up-to-date FFmpeg installation with `ffprobe` on your path. Save [preflight.py](https://raw.githubusercontent.com/charliesheep7/deftrouter-field-lab/main/preflight.py) and the [sample MP4](https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4) in one folder. Review the script before you run it.
+Use Python 3.10 or newer and an up-to-date FFmpeg installation with `ffprobe` on your path. Save [preflight.py](https://charliesheep7.github.io/deftrouter-field-lab/preflight.py) and the [sample MP4](https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4) in one folder. Review the script before you run it.
 
 ```sh
 python3 preflight.py Deft-Muse2.mp4 --crop 4:5 --assume-square
