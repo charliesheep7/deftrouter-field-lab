@@ -11,7 +11,7 @@
 <p>Before pulling down overall exposure, separate a hot color channel from a neutral highlight.</p>
 <h2>Reproduce the measurement</h2>
 <p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">original Deftrouter example MP4</a> as <code>Deft-Muse2.mp4</code> in your working directory. The figures below use Python 3.12, OpenCV 5.0.0 and NumPy 2.2.6. Frame numbers start at zero.</p>
-<p>Treat a value of 250 or higher as near the eight-bit ceiling. Run three masks over every pixel, then examine the frame with the largest red-channel share. The third mask asks how much of that area also has both green and blue below 210.</p>
+<p>Treat a value of 250 or higher as near the eight-bit ceiling. Run three masks over every pixel, then examine the frame with the largest red-channel share. All three percentages use the entire frame as their denominator. The third mask selects red values at or above 250 with both green and blue below 210. Divide that count by the first mask’s count to measure the fraction within the red highlights.</p>
 <pre><code class="language-python">import cv2 as cv
 import numpy as np
 
@@ -44,8 +44,8 @@ all channels | median 0.011% | at peak 0.000%
 red with low green and blue | median 0.296% | at peak 0.009%
 </code></pre>
 <h2>Read the three masks together</h2>
-<p>Frame 68 occurs in the transition into the macro view. Almost none of its high-red pixels also have both other channels below 210. Inspect bright yellow-orange material and reflections before assuming that deep red packaging is the only issue.</p>
-<p>Near-ceiling samples can still retain useful variation. A rounded value of 0.000% can conceal a few pixels. This test works on decoded display values, so it cannot recover scene exposure or prove what happened upstream. Use a reference still to assess the actual loss of surface detail.</p>
+<p>At frame 68, 61,224 pixels have red at or above 250. Of those, 79 have both green and blue below 210. That is <strong>0.129% of the high-red subset</strong>, or 0.009% of the whole frame. Exactly zero pixels reach 250 in all three channels. Inspect bright yellow-orange material and reflections before assuming that deep red packaging is the only issue.</p>
+<p>Near-ceiling samples can still retain useful variation. Changing the threshold from 250 to 252 drops the high-red count on this same frame from 61,224 to 2,821. Report the threshold with every warning. This test works on decoded display values, so it cannot recover scene exposure or prove what happened upstream. Use a reference still to assess the actual loss of surface detail.</p>
 </article>
 <aside class="next"><span class="label">Read next</span><a href="../picture/shop-button-contrast.html">How quickly does the Shop now button become distinct? →</a>
 <a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/red-channel-ceiling.md">Markdown source ↗</a></aside></main><footer><span>Published with AI assistance by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

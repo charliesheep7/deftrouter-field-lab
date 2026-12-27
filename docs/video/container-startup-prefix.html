@@ -10,7 +10,7 @@
 <p>The first 66,007 bytes of the Deftrouter product-ad sample include the movie metadata and the entire first video keyframe packet. That is 0.86% of the file. A 64 KiB read ends 471 bytes too early.</p>
 <p>If a preview feels slow, inspect the file layout before repackaging the video. The MP4 movie box holds track information. In this example it ends before the media data box begins. We also use ffprobe to find where the first video packet actually ends because some audio data comes first.</p>
 <p><em>Measured 2026-12-27 UTC · Python 3.12.6 and ffprobe 9.0.2</em></p>
-<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<p>Input file · <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">Deft-Muse2.mp4</a> · Save the original export beside the script.</p>
 <pre><code class="language-python">from pathlib import Path
 import struct, subprocess, json
 
@@ -39,15 +39,23 @@ assert &quot;K&quot; in first[&quot;flags&quot;]
 end = int(first[&quot;pos&quot;]) + int(first[&quot;size&quot;])
 print(&quot;prefix through first video packet&quot;, end, &quot;bytes&quot;)
 print(f&quot;{100 * end / eof:.2f}% of file&quot;)
+second = [p for p in packets if p[&quot;codec_type&quot;]==&quot;video&quot;][1]
+through_two = int(second[&quot;pos&quot;]) + int(second[&quot;size&quot;])
+for kib in (64,96,128):
+    limit = kib * 1024
+    print(f&quot;{kib} KiB | margin for one {limit-end:+d} | for two {limit-through_two:+d}&quot;)
 </code></pre>
 <pre><code class="language-text">ftyp offset 0 bytes 28
 moov offset 28 bytes 3989
 mdat offset 4017 bytes 7685025
 prefix through first video packet 66007 bytes
 0.86% of file
+64 KiB | margin for one -471 | for two -46189
+96 KiB | margin for one +32297 | for two -13421
+128 KiB | margin for one +65065 | for two +19347
 </code></pre>
 <h2>Planning an initial read</h2>
-<p>A client that can read arbitrary prefixes could try a 96 KiB window for this specific export. That leaves room beyond the first packet. A second asset can put that packet somewhere else, so derive the window from a representative set before adopting a fixed size.</p>
+<p>A client that can read arbitrary prefixes could try a 96 KiB window for this specific export. That leaves 32,297 bytes beyond the first packet. If the player needs two complete packets, the same window falls short by 13,421 bytes. A 128 KiB prefix includes both. A zero-based HTTP byte range through the first packet ends at 66006 inclusive. A second asset can put that packet somewhere else, so derive the window from a representative set before adopting a fixed size.</p>
 <p>The calculation assumes this ordinary MP4 with one movie box and one media data box. It establishes availability of encoded bytes. Player buffering, decoder startup and HTTP range behavior still determine when a frame appears.</p>
 <p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://ffmpeg.org/ffmpeg-formats.html#mov_002c-mp4_002c-ismv">FFmpeg on MP4 layout and faststart</a> · <a href="https://ffmpeg.org/ffprobe.html">ffprobe packet fields</a></p>
 </article>

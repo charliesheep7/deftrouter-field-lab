@@ -7,7 +7,7 @@
 <body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/small-screen-cta-type.md">GitHub ↗</a></nav></header>
 <main><div class="back"><a href="../#picture">← All guides</a></div>
 <article><div class="label">Visual QA · English</div><h1>What happens to the button lettering in a 180-pixel preview?</h1>
-<p>A button may remain visible after the text inside it fragments. In the <a href="https://deftrouter.com/tools/product-photo-video-ad#offer">Deftrouter offer frame</a>, the bright lettering forms seven connected regions at both 720 and 360 pixels of picture width. At a 180-pixel width it breaks into <strong>15 regions</strong>, with just six rows of bright ink.</p>
+<p>A button may remain visible after the text inside it fragments. In the <a href="https://deftrouter.com/tools/product-photo-video-ad#offer">Deftrouter offer frame</a>, the bright lettering forms seven connected regions at both 720 and 360 pixels of picture width. At 180 pixels, the chosen cutoff yields <strong>15 regions</strong> spanning six rows. A small change in the cutoff changes that count considerably.</p>
 <p>The question is whether the words survive reduction, even when the surrounding dark shape still looks clear.</p>
 <h2>Reproduce the measurement</h2>
 <p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">original Deftrouter example MP4</a> as <code>Deft-Muse2.mp4</code> in your working directory. The figures below use Python 3.12, OpenCV 5.0.0 and NumPy 2.2.6. Frame numbers start at zero.</p>
@@ -50,6 +50,7 @@ for width in (720, 360, 180, 90):
 </code></pre>
 <h2>A practical thumbnail decision</h2>
 <p>At 90 pixels wide, just two pixels clear the threshold. Use the larger preview to judge the button itself and consider a separate, simpler cover for very small placements. If the words must be readable in the small view, test a larger text treatment there.</p>
+<p>Try brightness cutoffs of 150, 165, 180, 195 and 210. Both the 720- and 360-pixel views give seven regions at every cutoff. The 180-pixel view gives 6, 8, 15, 18 and 23. The useful warning is how dependent the smaller preview is on the threshold. A count of 15 alone is a poor test of whether anyone can read the button.</p>
 <p>Connected regions are not letters. A counter can disappear, strokes can merge, and anti-aliased edges can drop below the threshold. The pixel widths refer to raster samples, not CSS widths or a device’s apparent size. Review the actual placement on the target screen.</p>
 </article>
 <aside class="next"><span class="label">Read next</span><a href="../picture/warm-palette-drift.html">Does the orange palette survive the macro shot? →</a>

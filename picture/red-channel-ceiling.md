@@ -8,7 +8,7 @@ Before pulling down overall exposure, separate a hot color channel from a neutra
 
 Save the [original Deftrouter example MP4](https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4) as `Deft-Muse2.mp4` in your working directory. The figures below use Python 3.12, OpenCV 5.0.0 and NumPy 2.2.6. Frame numbers start at zero.
 
-Treat a value of 250 or higher as near the eight-bit ceiling. Run three masks over every pixel, then examine the frame with the largest red-channel share. The third mask asks how much of that area also has both green and blue below 210.
+Treat a value of 250 or higher as near the eight-bit ceiling. Run three masks over every pixel, then examine the frame with the largest red-channel share. All three percentages use the entire frame as their denominator. The third mask selects red values at or above 250 with both green and blue below 210. Divide that count by the first mask’s count to measure the fraction within the red highlights.
 
 ```python
 import cv2 as cv
@@ -47,6 +47,6 @@ red with low green and blue | median 0.296% | at peak 0.009%
 
 ## Read the three masks together
 
-Frame 68 occurs in the transition into the macro view. Almost none of its high-red pixels also have both other channels below 210. Inspect bright yellow-orange material and reflections before assuming that deep red packaging is the only issue.
+At frame 68, 61,224 pixels have red at or above 250. Of those, 79 have both green and blue below 210. That is **0.129% of the high-red subset**, or 0.009% of the whole frame. Exactly zero pixels reach 250 in all three channels. Inspect bright yellow-orange material and reflections before assuming that deep red packaging is the only issue.
 
-Near-ceiling samples can still retain useful variation. A rounded value of 0.000% can conceal a few pixels. This test works on decoded display values, so it cannot recover scene exposure or prove what happened upstream. Use a reference still to assess the actual loss of surface detail.
+Near-ceiling samples can still retain useful variation. Changing the threshold from 250 to 252 drops the high-red count on this same frame from 61,224 to 2,821. Report the threshold with every warning. This test works on decoded display values, so it cannot recover scene exposure or prove what happened upstream. Use a reference still to assess the actual loss of surface detail.

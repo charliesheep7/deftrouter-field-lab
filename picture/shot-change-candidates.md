@@ -1,6 +1,6 @@
 # Where did the two transitions actually land in a nine-second Muse ad?
 
-The [Deftrouter storyboard](https://deftrouter.com/tools/product-photo-video-ad/storyboard.csv) budgets 2.6 seconds for the opening and 3 seconds for the product detail. The strongest color changes in the finished clip land at **2.875 s** and **5.375 s**. A rigid edit at the planned times could miss the visible change by several frames.
+The [Deftrouter storyboard](https://deftrouter.com/tools/product-photo-video-ad/storyboard.csv) budgets 2.6 seconds for the opening and 3 seconds for the product detail. At a 0.10 threshold, the two clusters of color changes peak at **2.875 s** and **5.375 s**. A rigid edit at the planned times could miss the visible change by several frames.
 
 These are transition candidates. A rapid zoom, a wipe and a cut can all trigger the same measurement.
 
@@ -53,6 +53,6 @@ for threshold in (0.10, 0.15):
 
 ## What to scrub
 
-At 0.10, review frames 65–73 and 129–131. At 0.15, only the first cluster survives. The later transition changes colors more gradually, so the higher threshold loses an entire editorial cue.
+At 0.10, review frames 65–73 and 129–131. At 0.15, only the first cluster survives. The second cluster peaks at frame 129, which ranks sixth among all 215 pairwise scores. The five larger scores belong to the first cluster. Picking the top two frames would flag 69 and 68, both within the same transition. Grouping nearby hits keeps the second cue visible at 0.10.
 
 Use these spans when checking whether an on-screen benefit disappears before the offer arrives. Inspect the actual motion in the [three-shot breakdown](https://deftrouter.com/tools/product-photo-video-ad#example) before moving a cut. A histogram discards spatial position and ignores changes in brightness that preserve hue and saturation.

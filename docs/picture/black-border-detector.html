@@ -47,6 +47,10 @@ for label, edge in [(&quot;top&quot;, rows), (&quot;bottom&quot;, rows[:, ::-1])
 probe = rows.copy()
 probe[:, :8] = 1
 assert persistent(probe) == 8
+probe[:10, :8] = 0
+assert persistent(probe) == 8
+probe[:11, :8] = 0
+assert persistent(probe) == 0
 probe[:24, :8] = 0
 assert persistent(probe) == 0
 </code></pre>
@@ -57,7 +61,8 @@ right | bar 0 px | peak dark share in first 12 lines 0.0%
 </code></pre>
 <h2>Why the time condition matters</h2>
 <p>The left edge reaches a 5.5% dark share in a single inspected column. Even that peak is far below the 98% line threshold. The artificial eight-row bar passes when present throughout the clip and fails when missing for its first second.</p>
-<p>The detector is specific to near-black, full-length borders. It can miss colored padding, blurred side fills, temporary letterboxing or bars covered by titles. For a compilation, repeat the check separately inside each shot so a short padded segment cannot hide in the average.</p>
+<p>There is a sharper boundary for a short insert. With 216 frames, the rule needs at least 206 hits per line. Set the first ten frames of the artificial strip to zero and the detector still reports eight rows. Set eleven to zero and the whole bar disappears from the result. A 24-frame insert would never clear that 206-frame requirement.</p>
+<p>The detector is specific to near-black, full-length borders. It can miss colored padding, blurred side fills, temporary letterboxing or bars covered by titles. A short inserted bar needs its own review window.</p>
 </article>
 <aside class="next"><span class="label">Read next</span><a href="../picture/can-rim-angle.html">Did the product straighten between the splash and the offer? →</a>
 <a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/black-border-detector.md">Markdown source ↗</a></aside></main><footer><span>Published with AI assistance by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

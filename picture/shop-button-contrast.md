@@ -32,15 +32,21 @@ def luminance(bgr):
     linear = np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
     return linear @ np.array([.2126, .7152, .0722])
 
+hold = []
 for i, image in frames():
-    if i not in [155, 159, 162, 190, 215]:
+    if i < 155:
         continue
     inner = luminance(image[286:337, 275:445])
     side = luminance(image[297:326, 250:275])
     light = np.percentile(inner, 95)
     dark = np.median(side)
+    if i >= 162:
+        hold.append((light+.05)/(dark+.05))
+    if i not in [155, 159, 162, 190, 215]:
+        continue
     print(f"{i} | {i/24:.3f}s | light {light:.3f} | fill {dark:.3f} | "
           f"ratio {(light+.05)/(dark+.05):.1f}")
+print(f"last {len(hold)} frames | min {min(hold):.2f} | max {max(hold):.2f}")
 ```
 
 ```text
@@ -49,10 +55,11 @@ for i, image in frames():
 162 | 6.750s | light 0.917 | fill 0.013 | ratio 15.4
 190 | 7.917s | light 0.925 | fill 0.013 | ratio 15.6
 215 | 8.958s | light 0.922 | fill 0.013 | ratio 15.5
+last 54 frames | min 15.45 | max 15.58
 ```
 
 ## How to review the fade
 
-Compare the first, third and last rows at phone size. Once the button settles, the measured brightness separation is fairly steady in the sampled frames. If a shorter edit ends during the fade, consider bringing the button in earlier.
+Compare the first, third and last rows at phone size. Across all 54 full-opacity frames the local ratio ranges from 15.45 to 15.58. Framing a review around the final second alone would miss the much larger change during the fade. If a shorter edit ends during the fade, consider bringing the button in earlier.
 
 This is a sampled pixel ratio from video with an assumed transfer curve. It cannot certify accessibility, measure text recognition or predict clicks. Different color conversions and display pipelines can move the values. Inspect letter edges and apparent size separately.

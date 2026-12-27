@@ -59,4 +59,6 @@ larger than 98.6% of within-clip steps
 
 The seam measures 35.26 on a zero-to-255 grayscale scale. The 95th percentile of changes within the clip is 23.54. If the brief calls for a continuous loop, review the boundary before approving the cut. If the brief calls for a clear reset to a new ad impression, a visible jump may be useful.
 
+The three larger internal jumps all end at frames 67, 68 and 69. Those frames fall together in the first transition. The join is unusual enough to compare directly with a deliberate transition in the same clip. Repeating the test at 45 × 80 puts the seam above 211 of 215 steps. At 180 × 320 it exceeds 212, as it does at 90 × 160.
+
 Typography changes contribute to the result. A similar brightness pattern can also hide a reversal in movement direction. Compare motion and copy across the join by eye. This statistic makes no prediction about retention.

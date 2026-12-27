@@ -10,7 +10,7 @@
 <p>Counting 423 AAC packets at 1,024 samples each suggests 433,152 samples per channel. The decoded Deftrouter soundtrack contains 432,000. At 48 kHz the difference is 24 milliseconds, enough to confuse an automated duration check.</p>
 <p>Inspect the trim information on the encoded packets alongside a real decode. This sample has 1,024 priming samples at the start and 128 excess samples at the end. The first timestamp is negative. The last packet’s presentation duration is already shortened to 896 samples.</p>
 <p><em>Measured 2026-12-27 UTC · Python 3.12.6, ffprobe and FFmpeg 9.0.2</em></p>
-<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<p>Input file · <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">Deft-Muse2.mp4</a> · Save the original export beside the script.</p>
 <pre><code class="language-python">from collections import Counter
 import json, subprocess
 
@@ -22,6 +22,9 @@ d = json.loads(subprocess.check_output([
 s = d[&quot;streams&quot;][0]
 p = d[&quot;packets&quot;]
 assert s[&quot;time_base&quot;] == &quot;1/48000&quot; and s[&quot;channels&quot;] == 2
+if not any(&quot;discard_padding&quot; in info and info[&quot;discard_padding&quot;] &gt; 0
+           for pkt in p for info in pkt.get(&quot;side_data_list&quot;, [])):
+    raise SystemExit(&quot;No positive discard_padding in this probe. Check the build and the source file.&quot;)
 skip = sum(x.get(&quot;skip_samples&quot;, 0) for q in p for x in q.get(&quot;side_data_list&quot;, []))
 tail = sum(x.get(&quot;discard_padding&quot;, 0) for q in p for x in q.get(&quot;side_data_list&quot;, []))
 block = Counter(q[&quot;duration&quot;] for q in p).most_common(1)[0][0]
@@ -34,6 +37,8 @@ print(&quot;packets&quot;, len(p), &quot;nominal samples each&quot;, block)
 print(&quot;skip at start&quot;, skip, &quot;discard at end&quot;, tail)
 print(&quot;last packet duration&quot;, p[-1][&quot;duration&quot;])
 print(&quot;decoded samples per channel&quot;, decoded)
+print(&quot;last presentation tick&quot;,p[-1][&quot;pts&quot;]+p[-1][&quot;duration&quot;])
+print(&quot;double trim would end at&quot;,p[-1][&quot;pts&quot;]+p[-1][&quot;duration&quot;]-tail)
 assert len(p) * block - skip - tail == decoded == s[&quot;duration_ts&quot;]
 assert p[-1][&quot;pts&quot;] + p[-1][&quot;duration&quot;] == decoded
 </code></pre>
@@ -41,10 +46,12 @@ assert p[-1][&quot;pts&quot;] + p[-1][&quot;duration&quot;] == decoded
 skip at start 1024 discard at end 128
 last packet duration 896
 decoded samples per channel 432000
+last presentation tick 432000
+double trim would end at 431872
 </code></pre>
 <h2>What a duration validator should compare</h2>
 <p>The two paths agree. Starting from nominal block capacity, subtract the leading and trailing allowances once. Starting from timestamps, add the last packet’s already adjusted duration to its start. Compare both with the decoded count per channel.</p>
-<p>A validator that subtracts the 128 samples again from the shortened packet duration would cut valid audio. Other AAC containers or decoder versions may express this information differently. Keep a real decoded count as a cross-check and investigate a discrepancy before moving the soundtrack.</p>
+<p>A validator that subtracts the 128 samples again from the shortened packet duration would cut 2.667 ms of valid audio. This is a separate error from the 24 ms gap between raw block capacity and the decoded length. Other AAC containers or decoder versions may express this information differently. Keep a real decoded count as a cross-check and investigate a discrepancy before moving the soundtrack.</p>
 <p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://ffmpeg.org/ffprobe.html">ffprobe packet inspection</a> · <a href="https://ffmpeg.org/ffmpeg.html">FFmpeg decoding and stream selection</a></p>
 </article>
 <aside class="next"><span class="label">Read next</span><a href="../video/container-startup-prefix.html">How far into an MP4 is the first complete video packet? →</a>

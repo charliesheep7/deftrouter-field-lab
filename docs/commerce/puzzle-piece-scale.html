@@ -10,7 +10,7 @@
 <p>같은 조각 수라도 완성된 퍼즐이 차지하는 면적은 다릅니다. 식탁에서 매일 조금씩 맞추는 사람에게는 조각 수와 함께 퍼즐을 펼치고 남는 공간도 중요한 선택 기준입니다.</p>
 <h2>대표 사진 구도</h2>
 <p>직접 사용하거나 판매할 권리가 있는 도안의 퍼즐을 일부 맞춘 뒤 옆에 한 조각을 따로 둡니다. 따로 둔 조각이 들어갈 빈자리를 화면 중앙에 둡니다. 모서리와 조각이 겹쳐 실물보다 두껍게 보이지 않도록 합니다.</p>
-<p><a href="https://deftrouter.com/tools/product-photo-video-ad#studio">Deftrouter 상품 사진 광고 편집기</a>에서 사진을 고르고 <strong>Edit copy</strong>를 엽니다. A·B·C에 첫 문장을 하나씩 입력하고 각각 내보내세요. 아래 예시를 실제 판매 조건에 맞게 바꾸고 이동할 링크는 광고를 올릴 때 설정합니다.</p>
+<p><a href="https://deftrouter.com/tools/product-photo-video-ad#studio">Deftrouter 편집기</a>에서 사진 한 장을 고르면 입력란이 열립니다. 아래 세 항목은 공통으로 쓰고 A·B·C를 눌러 첫 문장만 바꿔 각각 내보내세요. 링크는 광고를 올릴 때 설정합니다.</p>
 <table>
 <thead>
 <tr>
@@ -64,15 +64,14 @@
 </table>
 <p><strong>A안</strong>은 ‘있을까?’가 둘째 줄로 내려가도 첫 줄에 식탁이 남습니다. 크기를 비교하는 고객에게는 이 단어를 살리고, 조립 과정을 보여 줄 때는 C안으로 바꾸세요.</p>
 <h2>방향을 돌려도 놓을 수 있을까?</h2>
-<p>완성 크기 70 × 50cm, 사용 가능한 상판 60 × 90cm를 예로 들겠습니다. 가로 70cm는 60cm를 넘지만 90도 돌려 놓으면 50 × 70cm가 되어 총 10cm와 20cm가 각 방향에 남습니다. 분류함까지 놓을 수 있는지는 따로 측정하세요. AI가 만든 맞물림 모양은 실제 조각의 결합을 검증할 수 없습니다.</p>
+<p>완성 크기 70 × 50cm, 사용 가능한 상판 60 × 90cm를 예로 들겠습니다. 가로 70cm는 60cm를 넘지만 90도 돌려 놓으면 50 × 70cm가 되어 총 10cm와 20cm가 각 방향에 남습니다. 왼쪽에 깊이가 맞는 분류함을 둘 때 폭이 10cm라면 50cm가 남아 딱 맞습니다. 11cm라면 49cm만 남아 이 방향으로도 놓을 수 없습니다. 조각을 옮길 손의 여유는 따로 남겨 두세요. AI가 만든 맞물림 모양은 실제 조각의 결합을 검증할 수 없습니다.</p>
 <h2>ChatGPT나 Claude에 붙여 넣을 작업 지시문</h2>
 <pre><code class="language-text">퍼즐 완성 가로·세로 [ ]cm, 사용 가능한 상판 가로·세로 [ ]cm, 한쪽에 둘 분류함 폭 [ ]cm야. 분류함은 상판 왼쪽에 놓고 세로 길이는 충분하다고 가정해 줘.
 분류함 자리를 먼저 제외한 뒤 기본 방향과 90도 회전 방향의 남는 폭과 깊이를 각각 계산해 줘.
 가능한 배치가 있으면 최종 크기를 확인하는 세 컷짜리 9초 광고를, 없다면 필요한 상판 조건을 써 줘.
 </code></pre>
-<p>사진 시안은 브라우저에서 무료로 만들 수 있습니다. 채팅에 사진은 자동 전송되지 않습니다. 새 동작과 소리를 만들려면 <a href="https://deftrouter.com/tools/product-photo-video-ad#deftrouter">Muse 2 작업 절차와 별도 견적</a>을 확인하세요.</p>
 <hr />
-<p><strong>측정 범위</strong>　Deftrouter 공개 편집기 코드를 로컬 Chrome에서 실행해 사진 모드의 720 × 1280 캔버스에 그린 첫 문장을 1.2초에 측정했습니다. 각 줄의 글자 폭은 measureText 값을 반올림했고 ↵는 줄바꿈입니다. 기기 글꼴에 따라 달라질 수 있습니다. 상품 장면은 기획안이며 판매 성과는 측정하지 않았습니다.</p>
+<p><strong>실측 조건</strong>　Chrome 사진 모드, 720 × 1280 화면, 1.2초 지점. 줄별 폭은 measureText를 반올림한 값이며 글꼴에 따라 달라집니다. ↵는 줄바꿈입니다. 상품 예시는 기획안이며 판매 성과는 측정하지 않았습니다.</p>
 </article>
 <aside class="next"><span class="label">다음 실험</span><a href="../commerce/refill-unit-price.html">리필 파우치의 가격을 비교할 때 용기 포함 여부부터 밝히기 →</a>
 <a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/commerce/puzzle-piece-scale.md">Markdown 원문 ↗</a></aside></main><footer><span>Published with AI assistance by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

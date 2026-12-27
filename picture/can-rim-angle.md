@@ -1,6 +1,6 @@
 # Did the product straighten between the splash and the offer?
 
-The printed label contains decorative lettering, so estimating rotation from text alone can be misleading. The bright upper rim of the can gives a separate geometric cue. In [Deftrouter’s product ad](https://deftrouter.com/tools/product-photo-video-ad#example), four opening samples have a fitted slope angle between **12.9° and 14.3°**, while the two closing samples both fall below 1°.
+The printed label contains decorative lettering, so estimating rotation from text alone can be misleading. The bright upper rim of the can gives a separate geometric cue. In [Deftrouter’s product ad](https://deftrouter.com/tools/product-photo-video-ad#example), the opening rim slopes by **about 13° to 14°**. By the offer it looks nearly level. A one-degree tolerance would be fragile here.
 
 This is a two-dimensional image measurement. It captures the visual change an editor sees in the frame.
 
@@ -42,6 +42,9 @@ for i, image in frames():
         assert keep.sum() >= 80
         m, b = np.polyfit(columns[keep], points[keep], 1)
         keep &= np.abs(points - (m * columns + b)) <= 6
+    # Fit once more on the same points counted in the output.
+    assert keep.sum() >= 80
+    m, b = np.polyfit(columns[keep], points[keep], 1)
     angle = np.degrees(np.arctan(m))
     slopes.append(angle)
     print(f"{i} | {angle:+.1f} degrees | inliers {keep.sum()}/200")
@@ -51,13 +54,13 @@ for i, image in frames():
 12 | +12.9 degrees | inliers 166/200
 24 | +14.3 degrees | inliers 177/200
 36 | +13.4 degrees | inliers 196/200
-48 | +13.8 degrees | inliers 191/200
+48 | +13.9 degrees | inliers 191/200
 180 | +0.9 degrees | inliers 96/200
 204 | +0.4 degrees | inliers 94/200
 ```
 
 ## When to trust the result
 
-The lower inlier counts in the final two rows warrant a closer look. Inspect those positions in the [offer still](https://deftrouter.com/tools/product-photo-video-ad/media/offer.jpg) before using the slope in an automated composition check. The five- or six-pixel highlights around the rim can shift the fit by a fraction of a degree.
+The lower inlier counts in the final two rows warrant a closer look. Inspect those positions in the [offer still](https://deftrouter.com/tools/product-photo-video-ad/media/offer.jpg) before using the slope in an automated composition check. Repeat frame 180 using columns 285:485, 295:495 and 305:505. Shifting the strip ten pixels each way gives +0.36°, +0.91° and +1.33°. Which side of a 1° cutoff the same frame lands on depends on where you start the measurement. The larger change from the opening still holds.
 
 A curved rim is not a perfect line, and a bright splash can win the column search. Treat the measurement as a cue for visual alignment. It cannot recover a three-dimensional camera pose or prove that the can itself rotated.

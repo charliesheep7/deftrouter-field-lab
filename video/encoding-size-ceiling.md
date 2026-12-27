@@ -6,7 +6,7 @@ Add up the compressed packet sizes for each stream, then subtract them from the 
 
 *Measured 2026-12-27 UTC · Python 3.12.6 and ffprobe 9.0.2*
 
-Save the [public review clip](https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4) as `Deft-Muse2.mp4` and run this script in the same folder.
+Input file · [Deft-Muse2.mp4](https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4) · Save the original export beside the script.
 
 ```python
 import subprocess, json
@@ -30,7 +30,9 @@ assert duration == 9 and other > 0
 print("video", payload["video"], "audio", payload["audio"], "other", other)
 cap = 7_000_000
 print("bytes over cap", file_bytes - cap)
-print("bytes over cap even without audio", file_bytes - payload["audio"] - cap)
+print("video payload alone over cap",payload["video"]-cap)
+print("over cap keeping original overhead",file_bytes-payload["audio"]-cap)
+print("video payload over 7 MiB",payload["video"]-7*1024**2)
 # Reserve 2% of the cap for size variation.
 available = cap * 98 // 100 - payload["audio"] - other
 target_kbps = int(available * 8 / duration / 1000)
@@ -41,11 +43,15 @@ assert target_kbps * 1000 * duration / 8 <= available
 ```text
 video 7467504 audio 217513 other 4025
 bytes over cap 689042
-bytes over cap even without audio 471529
+video payload alone over cap 467504
+over cap keeping original overhead 471529
+video payload over 7 MiB 127472
 target video kb/s 5900
 ```
 
 ## An export setting to try
+
+Even a theoretical zero-overhead file would exceed the limit by 467,504 bytes. The higher 471,529-byte estimate holds the original 4,025 bytes of overhead fixed. Neither figure is a measurement of a remuxed file.
 
 For this example the starting video bitrate is 5,900 kb/s. Keep the audio and compare the new encode with the approved master, especially at the most detailed shot. Measure the actual file before submitting. A codec target does not enforce an exact final size.
 

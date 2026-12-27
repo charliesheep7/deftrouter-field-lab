@@ -7,7 +7,7 @@
 <body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/can-rim-angle.md">GitHub ↗</a></nav></header>
 <main><div class="back"><a href="../#picture">← All guides</a></div>
 <article><div class="label">Visual QA · English</div><h1>Did the product straighten between the splash and the offer?</h1>
-<p>The printed label contains decorative lettering, so estimating rotation from text alone can be misleading. The bright upper rim of the can gives a separate geometric cue. In <a href="https://deftrouter.com/tools/product-photo-video-ad#example">Deftrouter’s product ad</a>, four opening samples have a fitted slope angle between <strong>12.9° and 14.3°</strong>, while the two closing samples both fall below 1°.</p>
+<p>The printed label contains decorative lettering, so estimating rotation from text alone can be misleading. The bright upper rim of the can gives a separate geometric cue. In <a href="https://deftrouter.com/tools/product-photo-video-ad#example">Deftrouter’s product ad</a>, the opening rim slopes by <strong>about 13° to 14°</strong>. By the offer it looks nearly level. A one-degree tolerance would be fragile here.</p>
 <p>This is a two-dimensional image measurement. It captures the visual change an editor sees in the frame.</p>
 <h2>Reproduce the measurement</h2>
 <p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">original Deftrouter example MP4</a> as <code>Deft-Muse2.mp4</code> in your working directory. The figures below use Python 3.12, OpenCV 5.0.0 and NumPy 2.2.6. Frame numbers start at zero.</p>
@@ -42,6 +42,9 @@ for i, image in frames():
         assert keep.sum() &gt;= 80
         m, b = np.polyfit(columns[keep], points[keep], 1)
         keep &amp;= np.abs(points - (m * columns + b)) &lt;= 6
+    # Fit once more on the same points counted in the output.
+    assert keep.sum() &gt;= 80
+    m, b = np.polyfit(columns[keep], points[keep], 1)
     angle = np.degrees(np.arctan(m))
     slopes.append(angle)
     print(f&quot;{i} | {angle:+.1f} degrees | inliers {keep.sum()}/200&quot;)
@@ -49,12 +52,12 @@ for i, image in frames():
 <pre><code class="language-text">12 | +12.9 degrees | inliers 166/200
 24 | +14.3 degrees | inliers 177/200
 36 | +13.4 degrees | inliers 196/200
-48 | +13.8 degrees | inliers 191/200
+48 | +13.9 degrees | inliers 191/200
 180 | +0.9 degrees | inliers 96/200
 204 | +0.4 degrees | inliers 94/200
 </code></pre>
 <h2>When to trust the result</h2>
-<p>The lower inlier counts in the final two rows warrant a closer look. Inspect those positions in the <a href="https://deftrouter.com/tools/product-photo-video-ad/media/offer.jpg">offer still</a> before using the slope in an automated composition check. The five- or six-pixel highlights around the rim can shift the fit by a fraction of a degree.</p>
+<p>The lower inlier counts in the final two rows warrant a closer look. Inspect those positions in the <a href="https://deftrouter.com/tools/product-photo-video-ad/media/offer.jpg">offer still</a> before using the slope in an automated composition check. Repeat frame 180 using columns 285:485, 295:495 and 305:505. Shifting the strip ten pixels each way gives +0.36°, +0.91° and +1.33°. Which side of a 1° cutoff the same frame lands on depends on where you start the measurement. The larger change from the opening still holds.</p>
 <p>A curved rim is not a perfect line, and a bright splash can win the column search. Treat the measurement as a cue for visual alignment. It cannot recover a three-dimensional camera pose or prove that the can itself rotated.</p>
 </article>
 <aside class="next"><span class="label">Read next</span><a href="../picture/center-crop-offer-loss.html">A centered 4:5 crop keeps the button and loses most of the headline →</a>

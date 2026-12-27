@@ -6,7 +6,7 @@ If a preview feels slow, inspect the file layout before repackaging the video. T
 
 *Measured 2026-12-27 UTC · Python 3.12.6 and ffprobe 9.0.2*
 
-Save the [public review clip](https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4) as `Deft-Muse2.mp4` and run this script in the same folder.
+Input file · [Deft-Muse2.mp4](https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4) · Save the original export beside the script.
 
 ```python
 from pathlib import Path
@@ -37,6 +37,11 @@ assert "K" in first["flags"]
 end = int(first["pos"]) + int(first["size"])
 print("prefix through first video packet", end, "bytes")
 print(f"{100 * end / eof:.2f}% of file")
+second = [p for p in packets if p["codec_type"]=="video"][1]
+through_two = int(second["pos"]) + int(second["size"])
+for kib in (64,96,128):
+    limit = kib * 1024
+    print(f"{kib} KiB | margin for one {limit-end:+d} | for two {limit-through_two:+d}")
 ```
 
 ```text
@@ -45,11 +50,14 @@ moov offset 28 bytes 3989
 mdat offset 4017 bytes 7685025
 prefix through first video packet 66007 bytes
 0.86% of file
+64 KiB | margin for one -471 | for two -46189
+96 KiB | margin for one +32297 | for two -13421
+128 KiB | margin for one +65065 | for two +19347
 ```
 
 ## Planning an initial read
 
-A client that can read arbitrary prefixes could try a 96 KiB window for this specific export. That leaves room beyond the first packet. A second asset can put that packet somewhere else, so derive the window from a representative set before adopting a fixed size.
+A client that can read arbitrary prefixes could try a 96 KiB window for this specific export. That leaves 32,297 bytes beyond the first packet. If the player needs two complete packets, the same window falls short by 13,421 bytes. A 128 KiB prefix includes both. A zero-based HTTP byte range through the first packet ends at 66006 inclusive. A second asset can put that packet somewhere else, so derive the window from a representative set before adopting a fixed size.
 
 The calculation assumes this ordinary MP4 with one movie box and one media data box. It establishes availability of encoded bytes. Player buffering, decoder startup and HTTP range behavior still determine when a frame appears.
 

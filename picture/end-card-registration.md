@@ -61,4 +61,6 @@ last 24 frames, x span 0
 
 The horizontal offset reaches 13 pixels by the second half-second sample and 19 pixels by the fourth. In the last 24 frames, the best horizontal match stays at one integer position. Try anchoring a static label pointer only during that shorter interval. For earlier frames, inspect a tracked placement.
 
+What if the chosen patch includes too much background? Inset the patch and its search rectangle by 30 pixels on each side, then by 60. All three tests have a 19-pixel horizontal span. The earliest frame after which the horizontal offset stays fixed changes from 190 to 188 to 185. Frame 192, one second before the end, sits inside the stable interval for all three patches.
+
 The lowest correlation score is 0.894. That score describes visual similarity to the initial patch. Patch scale, deformation, highlights and a change in label design can bias the inferred position. A flat integer trace also leaves room for subpixel motion.

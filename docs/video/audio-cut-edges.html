@@ -10,7 +10,7 @@
 <p>In the Deftrouter sample, the jump from the last decoded sample back to the first is smaller than the median adjacent change in each channel. Yet the opening quarter-second carries 27.5 dB more average energy than the closing quarter-second. A loop can draw attention even with a small sample discontinuity.</p>
 <p>For a looping display, test two different time scales. Compare the sample jump across the seam with all the internal steps in that channel. Then calculate stereo RMS over the first and last 10, 50 and 250 milliseconds. A full-scale constant signal would read 0 dBFS in this convention.</p>
 <p><em>Measured 2026-12-27 UTC · Python 3.12.6 and FFmpeg 9.0.2</em></p>
-<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<p>Input file · <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">Deft-Muse2.mp4</a> · Save the original export beside the script.</p>
 <pre><code class="language-python">import array, math, subprocess, sys
 
 pcm = subprocess.check_output([
@@ -28,6 +28,9 @@ for ms in (10, 50, 250):
     head = energy(samples[:count])
     tail = energy(samples[-count:])
     print(f&quot;{ms} ms | start {head:.1f} | end {tail:.1f} dBFS RMS&quot;)
+for ms in range(0,250,50):
+    level = energy(samples[ms*96:(ms+50)*96])
+    print(f&quot;{ms}–{ms+50} ms | {level:.1f} dBFS RMS&quot;)
 for index, name in enumerate((&quot;left&quot;, &quot;right&quot;)):
     x = samples[index::2]
     jump = abs(x[-1] - x[0])
@@ -37,11 +40,16 @@ for index, name in enumerate((&quot;left&quot;, &quot;right&quot;)):
 <pre><code class="language-text">10 ms | start -65.1 | end -54.7 dBFS RMS
 50 ms | start -46.7 | end -52.0 dBFS RMS
 250 ms | start -22.3 | end -49.8 dBFS RMS
+0–50 ms | -46.7 dBFS RMS
+50–100 ms | -40.0 dBFS RMS
+100–150 ms | -32.4 dBFS RMS
+150–200 ms | -24.3 dBFS RMS
+200–250 ms | -16.0 dBFS RMS
 left | wrap step 0.00109 | percentile 45.86
 right | wrap step 0.00119 | percentile 48.07
 </code></pre>
 <h2>Choosing a loop review</h2>
-<p>Start by playing the final half-second and the first half-second together. Listen for a sudden return of energy as well as a short click. A quiet opening 10 ms followed by a much louder 250 ms window makes that longer check especially useful here.</p>
+<p>Start by playing the final half-second and the first half-second together. Listen for a sudden return of energy as well as a short click. The first five adjacent 50 ms windows climb from −46.7 to −16.0 dBFS RMS. If the restart becomes noticeable near the end of that climb, review the envelope across the first quarter-second.</p>
 <p>The step percentile ranks a single jump against this clip’s own sample differences. It cannot prove that a click is inaudible. Player gaps, additional encoding and a display’s speakers can all affect what the audience hears. Test repeated playback on the actual display.</p>
 <p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://ffmpeg.org/ffmpeg.html">FFmpeg decoding</a> · <a href="https://docs.python.org/3/library/array.html">Python typed arrays</a></p>
 </article>

@@ -51,4 +51,6 @@ offer | warm 90.5% | muted 2.6%
 
 The detail also contains a larger muted share. Before changing the grade, inspect which materials occupy more of the frame. The macro subject and the dark gradient behind the copy both affect the result.
 
+Shot boundaries make a bigger difference than pixel sampling here. Using every pixel in the planned detail window gives a 66.56% median, close to 66.61% on the four-pixel grid. Keeping that grid but moving the detail window to frames 69–128, between the two histogram peaks, gives **59.80%**. Use the same boundaries for both versions when comparing a color grade.
+
 These bands describe this particular palette. They do not measure a brand color against a calibrated reference. The warm and muted categories deliberately leave intermediate colors unclassified. For packaging approval, use an approved swatch and track the same material across shots.

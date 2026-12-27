@@ -8,38 +8,43 @@
 <main><div class="back"><a href="../#video">← All guides</a></div>
 <article><div class="label">Media delivery · English</div><h1>What happens when a preview requests only 1 KiB of a video?</h1>
 <p>On the Deftrouter review URL we requested bytes 0 through 1023. Our client received HTTP 200, no Content-Range header and 7,689,042 bytes of body data. That is the full nine-second MP4 for a probe that asked for 1 KiB.</p>
-<p>A gallery can make this mistake once per card. Use an actual ranged GET and count the body bytes. A header-only request would miss the transfer cost. This test discards the body after download, so it can consume about 7.7 MB on the network.</p>
+<p>A gallery can make this mistake once per card. Use an actual ranged GET and count the body bytes. A header-only request would miss the transfer cost. The example checks the returned bytes against the stored hashes for this exact version. This test discards the body after download, so it can consume about 7.7 MB on the network.</p>
 <p><em>Measured 2026-12-27 UTC · Python 3.12.6 and curl on macOS</em></p>
 <p>This test contacts the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public sample</a> directly. Run it with a network connection.</p>
-<pre><code class="language-python">import re
-import subprocess
+<pre><code class="language-python">from hashlib import sha256
+import re, subprocess, tempfile
 
 url = &quot;https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4&quot;
-reply = subprocess.check_output([
-    &quot;curl&quot;, &quot;-q&quot;, &quot;-sS&quot;, &quot;--max-time&quot;, &quot;45&quot;, &quot;--range&quot;, &quot;0-1023&quot;,
-    &quot;-D&quot;, &quot;-&quot;, &quot;-o&quot;, &quot;/dev/null&quot;, &quot;-w&quot;, &quot;%{http_code} %{size_download}&quot;, url
-]).decode(&quot;latin-1&quot;)
+with tempfile.NamedTemporaryFile() as tmp:
+    reply = subprocess.check_output([
+        &quot;curl&quot;, &quot;-q&quot;, &quot;-sS&quot;, &quot;--max-time&quot;, &quot;45&quot;, &quot;--range&quot;, &quot;0-1023&quot;,
+        &quot;-D&quot;, &quot;-&quot;, &quot;-o&quot;, tmp.name, &quot;-w&quot;, &quot;%{http_code} %{size_download}&quot;, url
+    ]).decode(&quot;latin-1&quot;)
+    body = tmp.read()
 status, size = map(int, reply.splitlines()[-1].split())
 field = re.search(r&quot;(?im)^Content-Range:[ \t]*([^\r\n]+)&quot;, reply)
 span = field.group(1).strip() if field else &quot;absent&quot;
 print(&quot;status&quot;, status, &quot;body bytes&quot;, size)
 print(&quot;Content-Range&quot;, span)
-assert status in (200, 206)
-if status == 206:
-    assert size == 1024 and span == &quot;bytes 0-1023/7689042&quot;
-    print(&quot;requested slice returned&quot;)
-else:
-    assert size == 7_689_042
+prefix = &quot;c6b3ff3915f11c7fce989971fe6b668fe24dbb37096355364cb5cf7a58777dcc&quot;
+whole = &quot;69f3014e90233bce59a1d3b8e3bb5ff43189020321fccc802af45ef0053e9f16&quot;
+if size != len(body) or sha256(body[:1024]).hexdigest() != prefix:
+    raise SystemExit(&quot;Unexpected body or a new version of the sample&quot;)
+if status == 206 and size == 1024 and span == &quot;bytes 0-1023/7689042&quot;:
+    print(&quot;requested slice verified&quot;)
+elif status == 200 and size == 7_689_042 and sha256(body).hexdigest() == whole:
     print(f&quot;full response = {size / 1024:.1f} times requested size&quot;)
+else:
+    raise SystemExit(&quot;Response differs from both expected outcomes&quot;)
 </code></pre>
 <pre><code class="language-text">status 200 body bytes 7689042
 Content-Range absent
 full response = 7508.8 times requested size
 </code></pre>
 <h2>How to check a delivery fix</h2>
-<p>For this exact version of the sample, a successful partial response should report HTTP 206, a 1,024-byte body and the range bytes 0-1023/7689042. The script accepts that outcome too. A full response to an optional range request is valid HTTP behavior, but it changes the cost of probing dozens of clips.</p>
+<p>For this exact version of the sample, a successful partial response should report HTTP 206, a 1,024-byte body and the range bytes 0-1023/7689042. The script accepts that outcome too. An HTTP status and byte count alone could also describe a different payload. The prefix hash makes that failure visible. A full response to an optional range request is valid HTTP behavior, but it changes the cost of probing dozens of clips.</p>
 <p>This is a dated observation from one network path. Repeat it on the actual delivery hostname after cache or server changes. A browser may cancel or reuse a response, so use its network panel to measure bytes transferred by the real gallery before estimating savings.</p>
 <p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Range_requests">MDN on HTTP range requests</a></p>
 </article>
-<aside class="next"><span class="label">Read next</span><a href="../video/delivery-checksum.html">How to prove a client downloaded the approved MP4 →</a>
+<aside class="next"><span class="label">Read next</span><a href="../video/delivery-checksum.html">How to check a downloaded MP4 against an approved copy →</a>
 <a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/delivery-byte-range.md">Markdown source ↗</a></aside></main><footer><span>Published with AI assistance by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

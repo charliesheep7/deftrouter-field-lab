@@ -55,4 +55,6 @@ square | credit 0.0% | title 0.0% | button 89.1%
 
 The shifted 4:5 crop starts at row 24 and saves the full upper text stack. It also ends at row 923, cutting into the can. Use it as a diagnostic comparison. A finished 4:5 layout may need a smaller product and a recomposed headline.
 
+Check how much the brightness cutoff matters before moving the headline. On frame 190, cutoffs of 70, 90 and 110 leave 11.29%, 11.35% and 11.47% of the title mask in the centered crop. All three discard roughly eight out of nine dark pixels. The [interactive crop inspector](https://huggingface.co/spaces/SihanCh/Deftrouter-Crop-Inspector) lets you compare offsets across the full offer.
+
 The button metric mostly tracks its plum fill. It cannot establish whether the light lettering is readable. Likewise, preserving 11.4% of title ink says nothing about how many characters survived. Always inspect the full edit after moving the copy.

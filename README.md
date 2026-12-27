@@ -14,6 +14,16 @@ We built these checks at Deftrouter to answer three questions before spending an
 * [Test a square or 4:5 crop](picture/center-crop-offer-loss.md) against an actual closing frame.
 * [꽃다발을 판매할 때 대체 가능한 꽃을 먼저 알리는 방법](commerce/flower-substitution.md). 세 가지 오프닝과 복사 가능한 작업 지시문을 제공합니다.
 
+## Run a decision with your own numbers
+
+| Decision | Interactive resource | Evidence |
+| --- | --- | --- |
+| How many model approvals would protect a batch of 224 shots? | [Open the notebook in Google Colab](https://colab.research.google.com/github/charliesheep7/deftrouter-field-lab/blob/main/video-approval-budget.ipynb) · [Review the executed notebook](video-approval-budget.ipynb) | [32 archived rates](https://huggingface.co/datasets/SihanCh/deftrouter-video-budget-frontier) |
+| Can a different model still meet the budget after an editor changes the duration? | [Video Budget](https://huggingface.co/spaces/SihanCh/Deftrouter-Video-Budget) | [Why an extra second can cost less](https://dev.to/hans_c/why-an-eight-second-ai-video-can-cost-less-than-a-seven-second-one-4c3l) |
+| Will the offer survive a new aspect ratio? | [Crop Inspector](https://huggingface.co/spaces/SihanCh/Deftrouter-Crop-Inspector) | [942 measured placements](https://huggingface.co/datasets/SihanCh/deftrouter-vertical-ad-crop-audit) |
+
+The notebook uses an embedded snapshot and a fictional order. No live generation, credentials or uploads are required. Both interactive calculators run in the browser.
+
 ## Reproduce the results
 
 The Deftrouter team used AI to prepare code and text and ran the examples against their stated inputs. The 25 job-recovery exercises simulate failure modes. They are not production incident reports. The 25 pricing and model examples use public snapshots or labeled assumptions. Two of them now accept saved API responses for independent checks. The 26 visual and media probes use the [same public nine-second MP4](https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4). Save it as `Deft-Muse2.mp4` in a working folder. Its SHA-256 is `69f3014e90233bce59a1d3b8e3bb5ff43189020321fccc802af45ef0053e9f16`. Follow each article's dependencies. The media probes use FFmpeg or Python with OpenCV and NumPy. None of the checks needs a paid generation. Prices, HTTP behavior, fonts and decoder results can change.
@@ -99,16 +109,16 @@ For a review agent, give it a single linked Markdown file, the local filename an
 
 - [Will an ad loop click or simply restart too abruptly?](video/audio-cut-edges.md)
 - [Can a simple gain change meet this ad’s loudness brief?](video/audio-loudness-margin.md)
-- [Which second of a stereo ad deserves a mono listening test?](video/audio-mono-check.md)
+- [Where does a one-second mono check miss the biggest drop?](video/audio-mono-check.md)
 - [Why 423 AAC packets still fit exactly nine seconds](video/audio-priming.md)
 - [How far into an MP4 is the first complete video packet?](video/container-startup-prefix.md)
 - [What happens when a preview requests only 1 KiB of a video?](video/delivery-byte-range.md)
-- [How to prove a client downloaded the approved MP4](video/delivery-checksum.md)
+- [How to check a downloaded MP4 against an approved copy](video/delivery-checksum.md)
 - [Which codec string should a web player test for this MP4?](video/encoding-browser-codecs.md)
 - [Would dropping audio fit a nine-second ad under 7 MB?](video/encoding-size-ceiling.md)
 - [Why a 7 Mb/s connection can stall on a 6.83 Mb/s MP4](video/streaming-start-delay.md)
-- [Can you cut both tracks exactly four seconds into an MP4?](video/timeline-aac-cut-grid.md)
-- [How a 24 fps ad picks up 72 ms of caption drift](video/timeline-frame-rounding.md)
+- [Does a four-second cut land on both compressed packet grids?](video/timeline-aac-cut-grid.md)
+- [How rounding frame durations can add 72 ms of caption drift](video/timeline-frame-rounding.md)
 - [How much work does a thumbnail seek require?](video/timeline-seek-preroll.md)
 
 ## 판매자 가이드

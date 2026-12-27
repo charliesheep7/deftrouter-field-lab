@@ -52,4 +52,6 @@ inspect 125–133 | 0.375s
 
 Compare frame 129 with the intended detail frame 84. Their scores differ by more than two orders of magnitude. Start with frame 84 for a close-up or 190 for a product offer, then inspect the packaging at the intended display size.
 
+Try replacing the cutoff of 20 with 10, then 30. All three settings flag the same nine frames, 125–133. At 24 fps, the interval starts at 5.208 seconds and ends just before 5.583 seconds. A picker taking a still at exactly 5.5 seconds would land on frame 132, inside that interval.
+
 A smooth background can score low even when perfectly focused. Text, noise and high-frequency texture can score high while the product is unusable. Calibrate the crop and threshold again if the composition or sample size changes. The soft passage here is compatible with a deliberate transition.

@@ -78,16 +78,16 @@
 
 - [Will an ad loop click or simply restart too abruptly?](https://charliesheep7.github.io/deftrouter-field-lab/video/audio-cut-edges.html)
 - [Can a simple gain change meet this ad’s loudness brief?](https://charliesheep7.github.io/deftrouter-field-lab/video/audio-loudness-margin.html)
-- [Which second of a stereo ad deserves a mono listening test?](https://charliesheep7.github.io/deftrouter-field-lab/video/audio-mono-check.html)
+- [Where does a one-second mono check miss the biggest drop?](https://charliesheep7.github.io/deftrouter-field-lab/video/audio-mono-check.html)
 - [Why 423 AAC packets still fit exactly nine seconds](https://charliesheep7.github.io/deftrouter-field-lab/video/audio-priming.html)
 - [How far into an MP4 is the first complete video packet?](https://charliesheep7.github.io/deftrouter-field-lab/video/container-startup-prefix.html)
 - [What happens when a preview requests only 1 KiB of a video?](https://charliesheep7.github.io/deftrouter-field-lab/video/delivery-byte-range.html)
-- [How to prove a client downloaded the approved MP4](https://charliesheep7.github.io/deftrouter-field-lab/video/delivery-checksum.html)
+- [How to check a downloaded MP4 against an approved copy](https://charliesheep7.github.io/deftrouter-field-lab/video/delivery-checksum.html)
 - [Which codec string should a web player test for this MP4?](https://charliesheep7.github.io/deftrouter-field-lab/video/encoding-browser-codecs.html)
 - [Would dropping audio fit a nine-second ad under 7 MB?](https://charliesheep7.github.io/deftrouter-field-lab/video/encoding-size-ceiling.html)
 - [Why a 7 Mb/s connection can stall on a 6.83 Mb/s MP4](https://charliesheep7.github.io/deftrouter-field-lab/video/streaming-start-delay.html)
-- [Can you cut both tracks exactly four seconds into an MP4?](https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-aac-cut-grid.html)
-- [How a 24 fps ad picks up 72 ms of caption drift](https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-frame-rounding.html)
+- [Does a four-second cut land on both compressed packet grids?](https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-aac-cut-grid.html)
+- [How rounding frame durations can add 72 ms of caption drift](https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-frame-rounding.html)
 - [How much work does a thumbnail seek require?](https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-seek-preroll.html)
 
 ## 판매자 가이드

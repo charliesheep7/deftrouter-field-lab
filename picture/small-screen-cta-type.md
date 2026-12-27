@@ -1,6 +1,6 @@
 # What happens to the button lettering in a 180-pixel preview?
 
-A button may remain visible after the text inside it fragments. In the [Deftrouter offer frame](https://deftrouter.com/tools/product-photo-video-ad#offer), the bright lettering forms seven connected regions at both 720 and 360 pixels of picture width. At a 180-pixel width it breaks into **15 regions**, with just six rows of bright ink.
+A button may remain visible after the text inside it fragments. In the [Deftrouter offer frame](https://deftrouter.com/tools/product-photo-video-ad#offer), the bright lettering forms seven connected regions at both 720 and 360 pixels of picture width. At 180 pixels, the chosen cutoff yields **15 regions** spanning six rows. A small change in the cutoff changes that count considerably.
 
 The question is whether the words survive reduction, even when the surrounding dark shape still looks clear.
 
@@ -54,5 +54,7 @@ for width in (720, 360, 180, 90):
 ## A practical thumbnail decision
 
 At 90 pixels wide, just two pixels clear the threshold. Use the larger preview to judge the button itself and consider a separate, simpler cover for very small placements. If the words must be readable in the small view, test a larger text treatment there.
+
+Try brightness cutoffs of 150, 165, 180, 195 and 210. Both the 720- and 360-pixel views give seven regions at every cutoff. The 180-pixel view gives 6, 8, 15, 18 and 23. The useful warning is how dependent the smaller preview is on the threshold. A count of 15 alone is a poor test of whether anyone can read the button.
 
 Connected regions are not letters. A counter can disappear, strokes can merge, and anti-aliased edges can drop below the threshold. The pixel widths refer to raster samples, not CSS widths or a device’s apparent size. Review the actual placement on the target screen.

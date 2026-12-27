@@ -6,7 +6,7 @@ For a storyboard service, estimate how much compressed video lies between a usef
 
 *Measured 2026-12-27 UTC · Python 3.12.6 and ffprobe 9.0.2*
 
-Save the [public review clip](https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4) as `Deft-Muse2.mp4` and run this script in the same folder.
+Input file · [Deft-Muse2.mp4](https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4) · Save the original export beside the script.
 
 ```python
 from bisect import bisect_right
@@ -15,7 +15,7 @@ import json, subprocess
 
 d = json.loads(subprocess.check_output([
     "ffprobe", "-v", "error", "-of", "json", "-select_streams", "v:0",
-    "-show_entries", "packet=pts,dts,flags,size:stream=time_base", "Deft-Muse2.mp4"
+    "-show_entries", "packet=pts,dts,flags,size,pos:stream=time_base", "Deft-Muse2.mp4"
 ]))
 p = d["packets"]
 tick = Fraction(d["streams"][0]["time_base"])
@@ -30,6 +30,11 @@ for mark in ["1.000", "1.950", "3.500", "8.990"]:
     span = p[start:target+1]
     video_bytes = sum(int(x["size"]) for x in span)
     print(mark, "s | frame", target, "| decode", len(span), "| video bytes", video_bytes)
+    if mark == "1.950":
+        start_byte = int(p[start]["pos"])
+        end_byte = int(p[target]["pos"]) + int(p[target]["size"])
+        print(f"visible from {float(target*tick):.6f} to {float((target+1)*tick):.6f} s")
+        print("contiguous span", end_byte-start_byte, "extra bytes", end_byte-start_byte-video_bytes)
 print("worst preceding frames", max(b-a-1 for a,b in zip(keys, keys[1:]+[len(p)])))
 ```
 
@@ -37,12 +42,16 @@ print("worst preceding frames", max(b-a-1 for a,b in zip(keys, keys[1:]+[len(p)]
 keyframe indices 0 24 48 72 96 120 144 168 192
 1.000 s | frame 24 | decode 1 | video bytes 116364
 1.950 s | frame 46 | decode 23 | video bytes 935767
+visible from 1.916667 to 1.958333 s
+contiguous span 948049 extra bytes 12282
 3.500 s | frame 84 | decode 13 | video bytes 506436
 8.990 s | frame 215 | decode 24 | video bytes 261702
 worst preceding frames 23
 ```
 
 ## Choosing preview markers
+
+At 1.950 seconds this calculation chooses frame 46, which is already visible. A service that chooses the first frame at or after the requested timestamp would select frame 47. Also, a single continuous read from the keyframe through frame 46 covers 948,049 bytes, including 12,282 bytes beyond the compressed video payload.
 
 Use the whole-second keyframes when the thumbnail only needs to represent a scene. For a client note that points to an exact moment, retain the requested timestamp. If many notes fall within one second, a worker can decode that group once and keep several thumbnails.
 

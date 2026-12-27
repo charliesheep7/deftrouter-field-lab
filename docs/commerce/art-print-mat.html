@@ -10,7 +10,7 @@
 <p>인쇄물의 가로세로가 액자 규격에 맞아도 매트가 서명이나 가장자리의 작은 글씨를 덮을 수 있습니다. 이 사례는 종이 그림만 판매하고 액자는 별도로 구입하는 상품입니다.</p>
 <h2>촬영 전에 준비할 한 장</h2>
 <p>원본 인쇄물 위에 실제 매트와 창 크기가 같은 무광 종이를 살짝 걸칩니다. 서명과 맞닿는 한 귀퉁이를 화면 중앙 가까이에 둔 확대용 사진을 준비합니다. 잘린 부분이 액자 구성품처럼 보이지 않도록 종이에 ‘가림 예시’를 표시하세요.</p>
-<p><a href="https://deftrouter.com/tools/product-photo-video-ad#studio">Deftrouter 상품 사진 광고 편집기</a>에서 사진을 고르고 <strong>Edit copy</strong>를 엽니다. A·B·C에 첫 문장을 하나씩 입력하고 각각 내보내세요. 아래 예시를 실제 판매 조건에 맞게 바꾸고 이동할 링크는 광고를 올릴 때 설정합니다.</p>
+<p><a href="https://deftrouter.com/tools/product-photo-video-ad#studio">Deftrouter 편집기</a>에서 사진 한 장을 고르면 입력란이 열립니다. 아래 세 항목은 공통으로 쓰고 A·B·C를 눌러 첫 문장만 바꿔 각각 내보내세요. 링크는 광고를 올릴 때 설정합니다.</p>
 <table>
 <thead>
 <tr>
@@ -62,17 +62,16 @@
 </tr>
 </tbody>
 </table>
-<p><strong>B안</strong>은 한 줄을 595px까지 씁니다. 모서리가 눈에 먼저 들어오길 원한다면 458px로 더 짧고 서명을 직접 거론하는 A안을 우선해 보세요.</p>
+<p><strong>B안</strong>은 한 줄을 595px까지 씁니다. 모서리가 눈에 먼저 들어오길 원한다면 524px로 71px 더 짧고 서명을 직접 언급하는 A안을 우선해 보세요.</p>
 <h2>매트를 가운데 맞췄을 때 남는 여백</h2>
-<p>종이 폭이 300mm, 매트 창 폭이 280mm라면 양쪽이 각각 10mm씩 가려집니다. 오른쪽 끝에서 8mm 떨어진 곳에 서명이 시작된다면 일부가 2mm 겹칩니다. 이는 중앙 정렬을 가정한 예입니다. 위아래와 좌우를 각각 계산하고 실제로 종이를 겹쳐 본 뒤 채택하세요. AI가 그린 서명이나 임의로 복원한 테두리는 쓰지 않습니다.</p>
+<p>종이 폭이 300mm, 매트 창 폭이 280mm라면 양쪽이 각각 10mm씩 가려집니다. 서명의 가장 오른쪽 획이 종이 끝에서 8mm 안쪽에 있다면 매트에 2mm 가려집니다. 창을 오른쪽으로 2mm 옮기면 획과 창 끝이 딱 맞닿고 왼쪽 가림 폭은 12mm가 됩니다. 여유가 필요하면 창 크기도 다시 정하세요. 이는 중앙 정렬을 가정한 예입니다. 위아래와 좌우를 각각 계산하고 실제로 종이를 겹쳐 본 뒤 채택하세요. AI가 그린 서명이나 임의로 복원한 테두리는 쓰지 않습니다.</p>
 <h2>ChatGPT나 Claude에 붙여 넣을 작업 지시문</h2>
-<pre><code class="language-text">인쇄물 가로·세로 [ ]mm, 매트 안쪽 가로·세로 [ ]mm, 서명에서 오른쪽과 아래쪽 종이 끝까지의 최단 거리 [ ]mm야.
+<pre><code class="language-text">인쇄물 가로·세로 [ ]mm, 매트 안쪽 가로·세로 [ ]mm, 서명에서 오른쪽과 아래쪽 종이 끝까지의 최단 거리는 각각 [ ]mm, [ ]mm야.
 중앙 정렬 기준으로 각 방향의 가림 폭과 서명의 남는 여백을 계산해 줘. 실제 정렬이 다르면 확인할 지점도 표시해 줘.
 인쇄물 단품의 9초 광고를 세 장면으로 구성하고 서명이 잘리는 조합은 맞는다고 권하지 마.
 </code></pre>
-<p>사진 시안은 브라우저에서 무료로 만들 수 있습니다. 채팅에 사진은 자동 전송되지 않습니다. 새 동작과 소리를 만들려면 <a href="https://deftrouter.com/tools/product-photo-video-ad#deftrouter">Muse 2 작업 절차와 별도 견적</a>을 확인하세요.</p>
 <hr />
-<p><strong>측정 범위</strong>　Deftrouter 공개 편집기 코드를 로컬 Chrome에서 실행해 사진 모드의 720 × 1280 캔버스에 그린 첫 문장을 1.2초에 측정했습니다. 각 줄의 글자 폭은 measureText 값을 반올림했고 ↵는 줄바꿈입니다. 기기 글꼴에 따라 달라질 수 있습니다. 상품 장면은 기획안이며 판매 성과는 측정하지 않았습니다.</p>
+<p><strong>실측 조건</strong>　Chrome 사진 모드, 720 × 1280 화면, 1.2초 지점. 줄별 폭은 measureText를 반올림한 값이며 글꼴에 따라 달라집니다. ↵는 줄바꿈입니다. 상품 예시는 기획안이며 판매 성과는 측정하지 않았습니다.</p>
 </article>
 <aside class="next"><span class="label">다음 실험</span><a href="../commerce/canvas-bag-folder.html">에코백 입구에 A4 파일이 걸릴까? 가방 폭을 보여 주는 9초 광고 →</a>
 <a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/commerce/art-print-mat.md">Markdown 원문 ↗</a></aside></main><footer><span>Published with AI assistance by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

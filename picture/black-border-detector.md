@@ -47,6 +47,10 @@ for label, edge in [("top", rows), ("bottom", rows[:, ::-1]),
 probe = rows.copy()
 probe[:, :8] = 1
 assert persistent(probe) == 8
+probe[:10, :8] = 0
+assert persistent(probe) == 8
+probe[:11, :8] = 0
+assert persistent(probe) == 0
 probe[:24, :8] = 0
 assert persistent(probe) == 0
 ```
@@ -62,4 +66,6 @@ right | bar 0 px | peak dark share in first 12 lines 0.0%
 
 The left edge reaches a 5.5% dark share in a single inspected column. Even that peak is far below the 98% line threshold. The artificial eight-row bar passes when present throughout the clip and fails when missing for its first second.
 
-The detector is specific to near-black, full-length borders. It can miss colored padding, blurred side fills, temporary letterboxing or bars covered by titles. For a compilation, repeat the check separately inside each shot so a short padded segment cannot hide in the average.
+There is a sharper boundary for a short insert. With 216 frames, the rule needs at least 206 hits per line. Set the first ten frames of the artificial strip to zero and the detector still reports eight rows. Set eleven to zero and the whole bar disappears from the result. A 24-frame insert would never clear that 206-frame requirement.
+
+The detector is specific to near-black, full-length borders. It can miss colored padding, blurred side fills, temporary letterboxing or bars covered by titles. A short inserted bar needs its own review window.

@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How a 24 fps ad picks up 72 ms of caption drift · Deftrouter Field Lab</title><meta name="description" content="The Deftrouter sample has 216 consecutive frames. Every one occupies exactly 1/24 second. A caption exporter that rounds each frame to 42 milliseconds and then adds those intervals…">
-<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-frame-rounding.html"><meta property="og:title" content="How a 24 fps ad picks up 72 ms of caption drift"><meta property="og:description" content="The Deftrouter sample has 216 consecutive frames. Every one occupies exactly 1/24 second. A caption exporter that rounds each frame to 42 milliseconds and then adds those intervals…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-frame-rounding.html">
+<title>How rounding frame durations can add 72 ms of caption drift · Deftrouter Field Lab</title><meta name="description" content="The Deftrouter sample has 216 consecutive frames. Every one occupies exactly 1/24 second. A caption exporter that rounds each frame to 42 milliseconds and then adds those intervals…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-frame-rounding.html"><meta property="og:title" content="How rounding frame durations can add 72 ms of caption drift"><meta property="og:description" content="The Deftrouter sample has 216 consecutive frames. Every one occupies exactly 1/24 second. A caption exporter that rounds each frame to 42 milliseconds and then adds those intervals…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-frame-rounding.html">
 <link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How a 24 fps ad picks up 72 ms of caption drift", "description": "The Deftrouter sample has 216 consecutive frames. Every one occupies exactly 1/24 second. A caption exporter that rounds each frame to 42 milliseconds and then adds those intervals…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-frame-rounding.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How rounding frame durations can add 72 ms of caption drift", "description": "The Deftrouter sample has 216 consecutive frames. Every one occupies exactly 1/24 second. A caption exporter that rounds each frame to 42 milliseconds and then adds those intervals…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-frame-rounding.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
 <body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/timeline-frame-rounding.md">GitHub ↗</a></nav></header>
 <main><div class="back"><a href="../#video">← All guides</a></div>
-<article><div class="label">Media delivery · English</div><h1>How a 24 fps ad picks up 72 ms of caption drift</h1>
+<article><div class="label">Media delivery · English</div><h1>How rounding frame durations can add 72 ms of caption drift</h1>
 <p>The Deftrouter sample has 216 consecutive frames. Every one occupies exactly 1/24 second. A caption exporter that rounds each frame to 42 milliseconds and then adds those intervals places the end at 9,072 ms. The file ends at 9,000 ms.</p>
-<p>Before blaming the captions, inspect decoded presentation timestamps. The script verifies the spacing and duration of every frame against the advertised rate. Then it compares two ways to produce integer millisecond boundaries for an overlay editor.</p>
+<p>The drift here is a simulated export error. No subtitle file was inspected. Before blaming the captions, inspect decoded presentation timestamps. The script verifies the spacing and duration of every frame against the advertised rate. Then it compares two ways to produce integer millisecond boundaries for an overlay editor.</p>
 <p><em>Measured 2026-12-27 UTC · Python 3.12.6 and ffprobe 9.0.2</em></p>
-<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<p>Input file · <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">Deft-Muse2.mp4</a> · Save the original export beside the script.</p>
 <pre><code class="language-python">from fractions import Fraction
 import json, subprocess
 
@@ -32,6 +32,7 @@ edges = [round(i * step * 1000) for i in range(len(frames)+1)]
 lengths = [b-a for a,b in zip(edges, edges[1:])]
 for value in sorted(set(lengths)):
     print(value, &quot;ms slots&quot;, lengths.count(value))
+print(&quot;first six slots&quot;, *lengths[:6])
 print(&quot;accumulating rounded durations&quot;, len(frames) * round(step * 1000), &quot;ms&quot;)
 print(&quot;rounding absolute boundaries&quot;, sum(lengths), &quot;ms&quot;)
 assert sum(lengths) == 9000
@@ -39,11 +40,12 @@ assert sum(lengths) == 9000
 <pre><code class="language-text">verified frames 216 seconds each 1/24
 41 ms slots 72
 42 ms slots 144
+first six slots 42 41 42 42 41 42
 accumulating rounded durations 9072 ms
 rounding absolute boundaries 9000 ms
 </code></pre>
 <h2>Keeping captions on the same clock</h2>
-<p>Compute each cue boundary from its absolute frame number and the original time base. In this export the resulting intervals alternate between 41 and 42 ms in a repeating pattern. The short intervals compensate for the extra fraction in the long ones.</p>
+<p>Compute each cue boundary from its absolute frame number and the original time base. The first six intervals here are 42, 41, 42, 42, 41 and 42 ms. Two consecutive 42 ms slots are correct at the join between three-frame groups. The short intervals compensate for the extra fraction in the long ones.</p>
 <p>An average of 24 fps alone cannot prove this cadence. For variable frame rate footage, derive each boundary directly from its presentation timestamp and use the last frame’s duration for the final edge. Caption reading speed still needs a separate editorial check.</p>
 <p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://ffmpeg.org/ffprobe.html">ffprobe frame inspection</a> · <a href="https://docs.python.org/3/library/fractions.html">Python Fraction</a></p>
 </article>

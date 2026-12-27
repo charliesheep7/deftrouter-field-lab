@@ -56,6 +56,7 @@ last 24 frames, x span 0
 </code></pre>
 <h2>Where a fixed callout might work</h2>
 <p>The horizontal offset reaches 13 pixels by the second half-second sample and 19 pixels by the fourth. In the last 24 frames, the best horizontal match stays at one integer position. Try anchoring a static label pointer only during that shorter interval. For earlier frames, inspect a tracked placement.</p>
+<p>What if the chosen patch includes too much background? Inset the patch and its search rectangle by 30 pixels on each side, then by 60. All three tests have a 19-pixel horizontal span. The earliest frame after which the horizontal offset stays fixed changes from 190 to 188 to 185. Frame 192, one second before the end, sits inside the stable interval for all three patches.</p>
 <p>The lowest correlation score is 0.894. That score describes visual similarity to the initial patch. Patch scale, deformation, highlights and a change in label design can bias the inferred position. A flat integer trace also leaves room for subpixel motion.</p>
 </article>
 <aside class="next"><span class="label">Read next</span><a href="../picture/find-a-caption-backdrop.html">Where is there room for light captions across three product shots? →</a>

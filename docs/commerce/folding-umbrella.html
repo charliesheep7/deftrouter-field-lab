@@ -10,7 +10,7 @@
 <p>‘3단’이라는 접는 방식만으로는 작은 가방에 들어가는지 알기 어렵습니다. 손잡이와 끝마개가 튀어나오는 만큼을 포함해 전체 길이를 보여 주는 광고입니다.</p>
 <h2>대표 사진 구도</h2>
 <p>우산을 완전히 접어 판매하는 상태대로 끈을 감고, 손잡이의 가장 바깥쪽이 자의 0에 맞도록 나란히 둡니다. 눈금이 끝마개에 닿는 부분을 화면 중심에 가깝게 잡되 첫 장면에는 양 끝이 다 들어오게 합니다.</p>
-<p><a href="https://deftrouter.com/tools/product-photo-video-ad#studio">Deftrouter 상품 사진 광고 편집기</a>에서 사진을 고르고 <strong>Edit copy</strong>를 엽니다. A·B·C에 첫 문장을 하나씩 입력하고 각각 내보내세요. 아래 예시를 실제 판매 조건에 맞게 바꾸고 이동할 링크는 광고를 올릴 때 설정합니다.</p>
+<p><a href="https://deftrouter.com/tools/product-photo-video-ad#studio">Deftrouter 편집기</a>에서 사진 한 장을 고르면 입력란이 열립니다. 아래 세 항목은 공통으로 쓰고 A·B·C를 눌러 첫 문장만 바꿔 각각 내보내세요. 링크는 광고를 올릴 때 설정합니다.</p>
 <table>
 <thead>
 <tr>
@@ -64,15 +64,14 @@
 </table>
 <p><strong>B안</strong>은 두 줄이지만 ‘센티일까?’가 한 덩어리로 남습니다. 길이표를 확인하는 사람을 늘리고 싶다면 수납을 연상시키는 A안과 비교하세요.</p>
 <h2>지퍼가 닫히는지 먼저 묻기</h2>
-<p>가방 안쪽의 직선 길이가 24cm이고 접은 우산이 23cm라면 길이 차이는 1cm입니다. 입구가 좁거나 두께 때문에 잠기지 않을 수 있습니다. 지정한 가방으로 실물을 넣고 지퍼를 닫아 보지 않았다면 “쏙 들어갑니다”처럼 결론을 내리지 마세요. AI가 그린 눈금은 자주 뒤틀릴 수 있어 원본을 사용합니다.</p>
+<p>가방 안쪽의 직선 길이가 24cm이고 접은 우산이 23cm라면 길이 차이는 1cm입니다. 예를 들어 우산을 접었을 때 가장 굵은 원형 단면의 지름이 5cm이고 딱딱한 입구의 짧은 폭이 4cm라면, 길이는 남아도 그 단면을 입구와 평행하게 넣을 수 없습니다. 부드러운 가방은 손으로 벌린 상태와 물건을 넣고 닫은 상태를 따로 확인하세요. 지정한 가방으로 실물을 넣고 지퍼를 닫아 보지 않았다면 “쏙 들어갑니다”처럼 결론을 내리지 마세요. AI가 그린 눈금은 자주 뒤틀릴 수 있어 원본을 사용합니다.</p>
 <h2>ChatGPT나 Claude에 붙여 넣을 작업 지시문</h2>
 <pre><code class="language-text">접은 우산의 손잡이 포함 길이 [ ]cm, 최대 두께 [ ]cm, 가방 안쪽 길이 [ ]cm, 실제 지퍼 확인 여부 [ ]를 줄게.
 길이 차이를 계산하고 두께와 입구 조건이 빠진 경우 따로 물어봐 줘. 휴대성을 묻는 첫 문장 두 개를 제안해 줘.
 이 중 하나를 골라 첫 3초, 가운데 3초, 마지막 3초에 들어가는 광고를 쓰고 확인하지 않은 수납 보장은 빼 줘.
 </code></pre>
-<p>사진 시안은 브라우저에서 무료로 만들 수 있습니다. 채팅에 사진은 자동 전송되지 않습니다. 새 동작과 소리를 만들려면 <a href="https://deftrouter.com/tools/product-photo-video-ad#deftrouter">Muse 2 작업 절차와 별도 견적</a>을 확인하세요.</p>
 <hr />
-<p><strong>측정 범위</strong>　Deftrouter 공개 편집기 코드를 로컬 Chrome에서 실행해 사진 모드의 720 × 1280 캔버스에 그린 첫 문장을 1.2초에 측정했습니다. 각 줄의 글자 폭은 measureText 값을 반올림했고 ↵는 줄바꿈입니다. 기기 글꼴에 따라 달라질 수 있습니다. 상품 장면은 기획안이며 판매 성과는 측정하지 않았습니다.</p>
+<p><strong>실측 조건</strong>　Chrome 사진 모드, 720 × 1280 화면, 1.2초 지점. 줄별 폭은 measureText를 반올림한 값이며 글꼴에 따라 달라집니다. ↵는 줄바꿈입니다. 상품 예시는 기획안이며 판매 성과는 측정하지 않았습니다.</p>
 </article>
 <aside class="next"><span class="label">다음 실험</span><a href="../commerce/gift-wrap-option.html">리본이 기본 구성으로 보이지 않게 만드는 선물 포장 광고 →</a>
 <a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/commerce/folding-umbrella.md">Markdown 원문 ↗</a></aside></main><footer><span>Published with AI assistance by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

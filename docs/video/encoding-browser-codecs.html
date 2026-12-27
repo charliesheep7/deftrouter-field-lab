@@ -8,14 +8,14 @@
 <main><div class="back"><a href="../#video">← All guides</a></div>
 <article><div class="label">Media delivery · English</div><h1>Which codec string should a web player test for this MP4?</h1>
 <p>The Deftrouter review file carries H.264 High Profile at level 3.1 with AAC Low Complexity audio. Its two codec identifiers are avc1.64001f and mp4a.40.2. The extension alone leaves out both details.</p>
-<p>For a web player, extract the identifiers once from the actual export and store them with the asset manifest. This example reads the MIME codec fields available in the tested ffprobe build and checks each against its MP4 sample entry.</p>
+<p>For a web player, extract the identifiers once from the actual export and store them with the asset manifest. This example checks the sample-entry prefixes, then inspects the AVC configuration and AAC object type in the decoder configuration bytes.</p>
 <p><em>Measured 2026-12-27 UTC · Python 3.12.6 and ffprobe 9.0.2</em></p>
-<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<p>Input file · <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">Deft-Muse2.mp4</a> · Save the original export beside the script.</p>
 <pre><code class="language-python">import json, subprocess
 
 tracks = json.loads(subprocess.check_output([
     &quot;ffprobe&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-of&quot;, &quot;json&quot;, &quot;-show_entries&quot;,
-    &quot;stream=codec_type,codec_name,profile,level,codec_tag_string,mime_codec_string&quot;,
+    &quot;stream=codec_type,codec_name,profile,level,codec_tag_string,mime_codec_string,extradata&quot;, &quot;-show_data&quot;,
     &quot;Deft-Muse2.mp4&quot;
 ]))[&quot;streams&quot;]
 by_type = {s[&quot;codec_type&quot;]: s for s in tracks}
@@ -26,19 +26,30 @@ for kind in (&quot;video&quot;, &quot;audio&quot;):
     mime_id = s.get(&quot;mime_codec_string&quot;)
     assert mime_id, &quot;Use a build of ffprobe with mime_codec_string support&quot;
     assert mime_id.split(&quot;.&quot;)[0] == s[&quot;codec_tag_string&quot;]
+    hexline = s[&quot;extradata&quot;].strip().splitlines()[0].split(&quot;: &quot;,1)[1].split(&quot;  &quot;,1)[0]
+    config = bytes.fromhex(hexline)
+    if kind == &quot;video&quot;:
+        assert config[0] == 1 and config[1:4].hex() == mime_id.split(&quot;.&quot;)[1]
+        print(&quot;AVC profile, constraints, level&quot;,config[1:4].hex())
+    else:
+        object_type = config[0] &gt;&gt; 3
+        assert object_type == int(mime_id.split(&quot;.&quot;)[-1]) == 2
+        print(&quot;AAC audio object type&quot;,object_type)
     print(kind, s[&quot;codec_name&quot;], s[&quot;profile&quot;], mime_id)
     ids.append(mime_id)
 print(&quot;AVC level&quot;, by_type[&quot;video&quot;][&quot;level&quot;] / 10)
 print('video/mp4; codecs=&quot;' + &quot;, &quot;.join(ids) + '&quot;')
 </code></pre>
-<pre><code class="language-text">video h264 High avc1.64001f
+<pre><code class="language-text">AVC profile, constraints, level 64001f
+video h264 High avc1.64001f
+AAC audio object type 2
 audio aac LC mp4a.40.2
 AVC level 3.1
 video/mp4; codecs=&quot;avc1.64001f, mp4a.40.2&quot;
 </code></pre>
 <h2>Testing the selected browser</h2>
 <p>Pass the entire last line, including both codec identifiers, to a video element’s canPlayType method. An empty result is a reason to offer an alternate rendition or a download. For a nonempty result, play a short test on the actual target device and verify both picture and sound.</p>
-<p>Older ffprobe builds can omit mime_codec_string. The assertion points out that case so a missing field does not become a false compatibility verdict. Codec hints also leave out autoplay policy, device load and network conditions.</p>
+<p>The byte checks here assume an AVC configuration record and a basic AAC audio object type. They do not validate the MP4 object type indication 40 or predict device-specific decode performance. Older ffprobe builds can omit mime_codec_string. The assertion points out that case so a missing field does not become a false compatibility verdict. Codec hints also leave out autoplay policy, device load and network conditions.</p>
 <p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/canPlayType">MDN on canPlayType</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/codecs_parameter">Media type codec parameters</a> · <a href="https://ffmpeg.org/ffprobe.html">ffprobe</a></p>
 </article>
 <aside class="next"><span class="label">Read next</span><a href="../video/encoding-size-ceiling.html">Would dropping audio fit a nine-second ad under 7 MB? →</a>

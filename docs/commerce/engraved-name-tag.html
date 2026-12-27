@@ -10,7 +10,7 @@
 <p>영문 예시만 보고 한글 이름을 주문하면 제작판에서 글자 폭이 달라질 수 있습니다. 이 광고는 실물 샘플의 한글 자음과 받침이 어떻게 보이는지 확인하는 데 초점을 맞춥니다.</p>
 <h2>촬영 전에 준비할 한 장</h2>
 <p>공개용으로 직접 만든 ‘봄날’ 같은 짧은 단어를 새긴 샘플을 정면에서 찍습니다. 중앙에는 양쪽 끝 글자와 여백을 둡니다. 실제 고객 이름이나 연락처가 있는 작업대는 피하세요.</p>
-<p><a href="https://deftrouter.com/tools/product-photo-video-ad#studio">Deftrouter 상품 사진 광고 편집기</a>에서 사진을 고르고 <strong>Edit copy</strong>를 엽니다. A·B·C에 첫 문장을 하나씩 입력하고 각각 내보내세요. 아래 예시를 실제 판매 조건에 맞게 바꾸고 이동할 링크는 광고를 올릴 때 설정합니다.</p>
+<p><a href="https://deftrouter.com/tools/product-photo-video-ad#studio">Deftrouter 편집기</a>에서 사진 한 장을 고르면 입력란이 열립니다. 아래 세 항목은 공통으로 쓰고 A·B·C를 눌러 첫 문장만 바꿔 각각 내보내세요. 링크는 광고를 올릴 때 설정합니다.</p>
 <table>
 <thead>
 <tr>
@@ -64,15 +64,14 @@
 </table>
 <p>‘봄날’ 샘플을 보여 주는 동안에는 <strong>A안</strong>과 <strong>C안</strong>을 비교해 보세요. C안이 98px 짧아 여백은 넓어지지만 실물에서 받침이 읽혀야 제목과 사진이 맞습니다.</p>
 <h2>세 곳에서 같은 글자가 보이나요?</h2>
-<p>테스트용 문구를 주문 입력창, 제작 도안, 실물 사진에 나란히 적습니다. 첫 음절부터 받침, 띄어쓰기, 마침표 순서로 대조합니다. 예를 들어 “봄 날”과 “봄날”을 같은 주문으로 처리하면 안 됩니다. 실제 주문 규칙이 공백을 제거한다면 광고에도 그 조건을 표시하세요. 생성 모델이 새긴 한글은 실물 확인을 대체할 수 없습니다.</p>
+<p>테스트용 문구를 주문 입력창, 제작 도안, 실물 사진에 나란히 적습니다. 첫 음절부터 받침, 띄어쓰기, 마침표 순서로 대조합니다. 예를 들어 주문에 “봄 날”, 도안에 “봄날”, 사진에 “봄날”이 보이면 첫 차이는 주문에서 도안으로 넘어간 시점입니다. 이때는 금속판을 다시 찍기보다 주문서의 공백이 도안에 전달되는지 먼저 확인하세요. 실제 주문 규칙이 공백을 제거한다면 광고에도 그 조건을 표시하세요. 생성 모델이 새긴 한글은 실물 확인을 대체할 수 없습니다.</p>
 <h2>ChatGPT나 Claude에 붙여 넣을 작업 지시문</h2>
 <pre><code class="language-text">각인 공방용 9초 광고를 써 줘. 공개 샘플 문구 [ ], 제작 도안 문구 [ ], 실물에서 읽은 문구 [ ], 공백 규칙 [ ]이야.
 세 문구를 인용 부호 안에 그대로 옮기고 어떤 위치에서 달라지는지 알려 줘. 임의로 맞춤법이나 띄어쓰기를 고치지 마.
 차이가 있으면 광고보다 재확인할 항목을 먼저 써 줘. 일치하면 세 컷에 넣을 짧은 안내와 최종 확인 질문을 만들어 줘.
 </code></pre>
-<p>사진 시안은 브라우저에서 무료로 만들 수 있습니다. 채팅에 사진은 자동 전송되지 않습니다. 새 동작과 소리를 만들려면 <a href="https://deftrouter.com/tools/product-photo-video-ad#deftrouter">Muse 2 작업 절차와 별도 견적</a>을 확인하세요.</p>
 <hr />
-<p><strong>측정 범위</strong>　Deftrouter 공개 편집기 코드를 로컬 Chrome에서 실행해 사진 모드의 720 × 1280 캔버스에 그린 첫 문장을 1.2초에 측정했습니다. 각 줄의 글자 폭은 measureText 값을 반올림했고 ↵는 줄바꿈입니다. 기기 글꼴에 따라 달라질 수 있습니다. 상품 장면은 기획안이며 판매 성과는 측정하지 않았습니다.</p>
+<p><strong>실측 조건</strong>　Chrome 사진 모드, 720 × 1280 화면, 1.2초 지점. 줄별 폭은 measureText를 반올림한 값이며 글꼴에 따라 달라집니다. ↵는 줄바꿈입니다. 상품 예시는 기획안이며 판매 성과는 측정하지 않았습니다.</p>
 </article>
 <aside class="next"><span class="label">다음 실험</span><a href="../commerce/fabric-pattern-repeat.html">패턴 원단을 반 마만 주문하면 큰 꽃이 온전히 들어올까? →</a>
 <a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/commerce/engraved-name-tag.md">Markdown 원문 ↗</a></aside></main><footer><span>Published with AI assistance by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

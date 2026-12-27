@@ -10,7 +10,7 @@
 <p>아름다운 패턴이 화면 가득 보여도 카메라 홀이 반대쪽에 있으면 다른 기종처럼 보입니다. 특히 좌우가 비슷한 투명 케이스는 글씨가 없어도 반전을 찾을 수 있는 표식을 정해 두세요.</p>
 <h2>대표 사진 구도</h2>
 <p>케이스 바깥쪽 뒷면을 위로 놓고 윗부분을 화면 위쪽에 맞춥니다. 카메라 홀, 측면 버튼, 스트랩 구멍이 보이게 찍고, 사진 중앙에는 가장 구별하기 쉬운 홀 모서리를 둡니다. 촬영용 기기는 프레임 밖에 둡니다.</p>
-<p><a href="https://deftrouter.com/tools/product-photo-video-ad#studio">Deftrouter 상품 사진 광고 편집기</a>에서 사진을 고르고 <strong>Edit copy</strong>를 엽니다. A·B·C에 첫 문장을 하나씩 입력하고 각각 내보내세요. 아래 예시를 실제 판매 조건에 맞게 바꾸고 이동할 링크는 광고를 올릴 때 설정합니다.</p>
+<p><a href="https://deftrouter.com/tools/product-photo-video-ad#studio">Deftrouter 편집기</a>에서 사진 한 장을 고르면 입력란이 열립니다. 아래 세 항목은 공통으로 쓰고 A·B·C를 눌러 첫 문장만 바꿔 각각 내보내세요. 링크는 광고를 올릴 때 설정합니다.</p>
 <table>
 <thead>
 <tr>
@@ -64,15 +64,14 @@
 </table>
 <p><strong>A안</strong>을 보고 렌즈 쪽에 먼저 시선이 가는지 확인합니다. C안은 세 지점을 안내하려는 경우에만 쓰고 실제 버튼이 구멍 형태인지도 대조하세요.</p>
 <h2>반전과 180도 회전을 구별하는 메모</h2>
-<p>바깥에서 본 카메라 홀의 위치, 버튼 쪽, 스트랩 구멍 쪽을 “위·왼쪽 / 오른쪽 / 아래·왼쪽”처럼 기록하세요. 이는 형식 예시입니다. 위아래는 그대로인데 세 지점의 좌우만 바뀌면 반전을 먼저 의심합니다. 회전도 겹쳤다면 원본 방향부터 다시 맞춥니다. 생성 모델이 홀을 하나 더 만들면 해당 장면은 빼세요.</p>
+<p>바깥에서 본 카메라 홀의 위치, 버튼 쪽, 스트랩 구멍 쪽을 “위·왼쪽 / 오른쪽 / 아래·왼쪽”처럼 기록하세요. 이는 형식 예시입니다. 예를 들어 광고에 “위·오른쪽 / 왼쪽 / 아래·오른쪽”이 보인다면 세 지점의 좌우가 모두 바뀐 셈입니다. 이때는 케이스 안쪽을 찍은 건지 먼저 확인하고, 뒷면이 맞다면 사진이 좌우로 반전됐는지 봅니다. 회전도 겹쳤다면 원본 방향부터 다시 맞춥니다. 생성 모델이 홀을 하나 더 만들면 해당 장면은 빼세요.</p>
 <h2>ChatGPT나 Claude에 붙여 넣을 작업 지시문</h2>
 <pre><code class="language-text">케이스를 뒷면 바깥에서 본 기준으로 원본의 홀·버튼·스트랩 위치는 [ ], 광고 시안은 [ ]야.
 좌우 반전, 상하 반전, 반 바퀴 회전, 형태 변화 중 어디에 해당하는지 근거를 써 줘. 불명확하면 필요한 사진을 요청해 줘.
 선택 기종 [ ]을 그대로 유지하면서 3초짜리 세 장면에 들어갈 한국어 문구를 써 줘.
 </code></pre>
-<p>사진 시안은 브라우저에서 무료로 만들 수 있습니다. 채팅에 사진은 자동 전송되지 않습니다. 새 동작과 소리를 만들려면 <a href="https://deftrouter.com/tools/product-photo-video-ad#deftrouter">Muse 2 작업 절차와 별도 견적</a>을 확인하세요.</p>
 <hr />
-<p><strong>측정 범위</strong>　Deftrouter 공개 편집기 코드를 로컬 Chrome에서 실행해 사진 모드의 720 × 1280 캔버스에 그린 첫 문장을 1.2초에 측정했습니다. 각 줄의 글자 폭은 measureText 값을 반올림했고 ↵는 줄바꿈입니다. 기기 글꼴에 따라 달라질 수 있습니다. 상품 장면은 기획안이며 판매 성과는 측정하지 않았습니다.</p>
+<p><strong>실측 조건</strong>　Chrome 사진 모드, 720 × 1280 화면, 1.2초 지점. 줄별 폭은 measureText를 반올림한 값이며 글꼴에 따라 달라집니다. ↵는 줄바꿈입니다. 상품 예시는 기획안이며 판매 성과는 측정하지 않았습니다.</p>
 </article>
 <aside class="next"><span class="label">다음 실험</span><a href="../commerce/puzzle-piece-scale.html">직소 퍼즐 광고에서 한 조각과 완성 크기를 함께 설명하기 →</a>
 <a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/commerce/phone-case-orientation.md">Markdown 원문 ↗</a></aside></main><footer><span>Published with AI assistance by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>
