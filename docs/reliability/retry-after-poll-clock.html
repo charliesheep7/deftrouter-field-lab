@@ -15,8 +15,12 @@ from email.utils import parsedate_to_datetime
 def delay(value, now, baseline=10):
     if value is None:
         return baseline
+    if not isinstance(value, str):
+        return None
     token = value.strip()
     if token.isascii() and token.isdecimal():
+        if len(token) &gt; 9:
+            return None
         return max(baseline, int(token))
     try:
         stamp = parsedate_to_datetime(token)
@@ -31,6 +35,8 @@ now = datetime(2026, 1, 1, 12, 0, 0, 250000, tzinfo=timezone.utc)
 headers = [None, &quot;3&quot;, &quot;37&quot;, &quot;Thu, 01 Jan 2026 12:00:25 GMT&quot;, &quot;later&quot;]
 waits = [delay(v, now) for v in headers]
 assert waits == [10, 10, 37, 25, None]
+assert delay(&quot;9&quot; * 5000, now) is None
+assert delay(37, now) is None
 for header, seconds in zip(headers, waits):
     print(header, &quot;→&quot;, &quot;review&quot; if seconds is None else f&quot;{seconds}s&quot;)
 </code></pre>
@@ -40,8 +46,8 @@ for header, seconds in zip(headers, waits):
 Thu, 01 Jan 2026 12:00:25 GMT → 25s
 later → review
 </code></pre>
-<p>The absolute date is 24.75 seconds away. Rounding up avoids an early request. A shorter hint retains the normal polling cadence. This client holds malformed hints for review.</p>
+<p>The absolute date is 24.75 seconds away. Rounding up avoids an early request. A shorter hint retains the normal polling cadence. The nine-digit guard is a local scheduling policy. Larger integer hints go to review before conversion, so an oversized value cannot crash this path or cause a retry at the baseline delay.</p>
 <p>Convert the chosen delay to a monotonic timer after interpreting the date. A long wait may exceed the local worker’s lifetime, in which case save the deadline with the task for the next worker. Keep this helper off all generation paths.</p>
 </article>
 <aside class="next"><span class="label">Read next</span><a href="../reliability/same-json-different-bytes.html">A JSON formatter changed the request after a disconnect →</a>
-<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/retry-after-poll-clock.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/retry-after-poll-clock.md">Markdown source ↗</a></aside></main><footer><span>Published with AI assistance by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

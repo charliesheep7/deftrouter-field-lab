@@ -8,14 +8,21 @@
 <main><div class="back"><a href="../#reliability">← All guides</a></div>
 <article><div class="label">Job recovery · English</div><h1>A 206 response can still corrupt the end of an MP4</h1>
 <p>A downloader requests bytes 6 onward. A stale intermediary supplies a valid-looking partial response beginning at byte 5. Blindly appending it duplicates a byte and shifts every remaining offset.</p>
-<p>Deftrouter describes <a href="https://deftrouter.com/help#download">matching a resumed response</a>. This strict offline version expects one identity-encoded suffix extending to the end of a known file. The tiny payload is synthetic text so each byte position is visible.</p>
+<p>Deftrouter describes <a href="https://deftrouter.com/help#download">matching a resumed response</a>. This offline client expects one identity-encoded suffix extending to the end of a known file. Its synthetic endpoint supplies a strong ETag, an identifier for the exact bytes of a representation. The last two tests show how an absent header or a file replaced at the same URL can defeat a length-only check. The example does not assume a real Deftrouter response supplies an ETag.</p>
 <pre><code class="language-python">import re
 
-def join_tail(prefix, expected_size, status, content_range, chunk):
-    match = re.fullmatch(r&quot;bytes ([0-9]+)-([0-9]+)/([0-9]+)&quot;, content_range)
-    if status != 206 or match is None:
+def join_tail(prefix, expected_size, stored_tag, status, content_range, chunk, response_tag):
+    if status != 206 or not isinstance(content_range, str):
         return None
-    start, end, total = map(int, match.groups())
+    if not stored_tag or stored_tag.startswith(&quot;W/&quot;) or stored_tag != response_tag:
+        return None
+    match = re.fullmatch(r&quot;bytes ([0-9]+)-([0-9]+)/([0-9]+)&quot;, content_range)
+    if match is None:
+        return None
+    try:
+        start, end, total = map(int, match.groups())
+    except ValueError:
+        return None
     if total != expected_size or start != len(prefix) or start &gt; end:
         return None
     if end != total - 1 or len(chunk) != end - start + 1:
@@ -23,15 +30,18 @@ def join_tail(prefix, expected_size, status, content_range, chunk):
     return prefix + chunk
 
 prefix = b&quot;ABCDEF&quot;
+tag = '&quot;cut-1&quot;'
 tests = [
-    (206, &quot;bytes 6-9/10&quot;, b&quot;GHIJ&quot;),
-    (206, &quot;bytes 5-9/10&quot;, b&quot;FGHIJ&quot;),
-    (206, &quot;bytes 6-9/10&quot;, b&quot;GHI&quot;),
-    (206, &quot;bytes 6-9/11&quot;, b&quot;GHIJ&quot;),
-    (200, &quot;&quot;, b&quot;ABCDEFGHIJ&quot;),
+    (206, &quot;bytes 6-9/10&quot;, b&quot;GHIJ&quot;, tag),
+    (206, &quot;bytes 5-9/10&quot;, b&quot;FGHIJ&quot;, tag),
+    (206, &quot;bytes 6-9/10&quot;, b&quot;GHI&quot;, tag),
+    (206, &quot;bytes 6-9/11&quot;, b&quot;GHIJ&quot;, tag),
+    (200, &quot;&quot;, b&quot;ABCDEFGHIJ&quot;, tag),
+    (206, None, b&quot;GHIJ&quot;, tag),
+    (206, &quot;bytes 6-9/10&quot;, b&quot;1234&quot;, '&quot;cut-2&quot;'),
 ]
-outcomes = [join_tail(prefix, 10, *row) for row in tests]
-assert outcomes == [b&quot;ABCDEFGHIJ&quot;, None, None, None, None]
+outcomes = [join_tail(prefix, 10, tag, *row) for row in tests]
+assert outcomes == [b&quot;ABCDEFGHIJ&quot;] + [None] * 6
 assert prefix == b&quot;ABCDEF&quot;
 for i, result in enumerate(outcomes, 1):
     print(i, &quot;append validated&quot; if result else &quot;keep prefix intact&quot;)
@@ -41,9 +51,11 @@ for i, result in enumerate(outcomes, 1):
 3 keep prefix intact
 4 keep prefix intact
 5 keep prefix intact
+6 keep prefix intact
+7 keep prefix intact
 </code></pre>
-<p>The final case is a full response. Stage it separately and validate it before replacing the partial. A server that sends a shorter valid segment also fails this deliberately strict single-suffix policy.</p>
-<p>For real videos, count streamed bytes in a temporary file and verify representation consistency before merging. A correct length alone cannot prove that two fragments came from the same asset.</p>
+<p>Case 5 returns a full response. Stage it separately and validate it before replacing the partial. Case 6 lacks the range metadata. In case 7, appending <code>1234</code> would give a ten-byte file that passes every offset and size check. Its new tag reveals that the suffix comes from a different cut.</p>
+<p>For real videos, parse the ETag and check the content encoding before calling the helper. This conservative policy chooses a fresh download when a strong validator is unavailable. Count streamed bytes in a temporary file and validate before merging. A server offering a shorter valid segment would need a different planner.</p>
 </article>
 <aside class="next"><span class="label">Read next</span><a href="../reliability/acknowledgment-lost-after-delivery.html">The archive saved a video but its acknowledgment was lost →</a>
-<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/validate-a-206-body.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/validate-a-206-body.md">Markdown source ↗</a></aside></main><footer><span>Published with AI assistance by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

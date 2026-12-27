@@ -20,7 +20,7 @@
 - [Which models survive a 32-second single-take brief at 1080p?](https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/long-take-shortlist.html)
 - [Can you recover an image model ID from three price points?](https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/output-fingerprints.html)
 - [Why sixteen extra rows can double an image estimate](https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/pixel-cliff.html)
-- [Why a nine-second Muse 2 estimate moved by $0.009](https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/quote-drift.html)
+- [A $0.009 gap between a Muse 2 quote and a nine-second rate estimate](https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/quote-drift.html)
 - [Why a seven-row video price widget misses ten models](https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/quote-join.html)
 - [Can an example total recover the original video rate?](https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/rate-precision.html)
 - [When do reused Seedream references cost more than the output?](https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/reference-budget.html)

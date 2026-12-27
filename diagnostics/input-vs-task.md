@@ -4,21 +4,43 @@ Ten of the 17 video models list a video input. Only two of those ten explicitly 
 
 Your product has three buttons. “Use as motion reference” generates a fresh clip, “Replace the background” edits existing material and “Continue the action” extends a source. Matching everything on the presence of a video input routes some customers to the wrong task.
 
-The first filter selected every video entry listing `video_url` as a reference type. Each value below is that model’s separate `supported_tasks` array. Compare the shortlist produced by a naive file picker with an explicit task lookup.
+Each row keeps the public ID, whether the model lists `video_url` among its reference types, and the separate `supported_tasks` array. Starting with all 17 entries makes both filtering steps visible. Eight of the ten models a file picker might offer would fail the edit check.
 
 *Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC*
 
 ```python
-tasks = {'google-gemini-omni-1.2-flash': ['generate', 'edit', 'extend'],
- 'happywan-video': ['generate', 'extend'],
- 'magi-2': ['generate'],
- 'muse-video-2': ['generate', 'edit', 'extend'],
- 'seedance-2.0': ['generate'],
- 'seedance-2.0-fast': ['generate'],
- 'seedance-2.0-mini': ['generate'],
- 'seedance-2.5': ['generate', 'extend'],
- 'wan-3.0': ['generate'],
- 'wan-3.0-prime': ['generate']}
+import json
+import sys
+from pathlib import Path
+
+rows = [
+    ('alibaba-happywan-prime', False, ['generate']),
+    ('google-gemini-omni-1.2-flash', True, ['generate', 'edit', 'extend']),
+    ('google-veo-3.1-lite', False, ['generate']),
+    ('happywan-video', True, ['generate', 'extend']),
+    ('kling-2.6', False, ['generate']),
+    ('kling-4.5-preview', False, ['generate']),
+    ('kling-o1', False, ['generate']),
+    ('magi-2', True, ['generate']),
+    ('muse-video-2', True, ['generate', 'edit', 'extend']),
+    ('pixverse-7', False, ['generate']),
+    ('seedance-1-0-pro-fast', False, ['generate']),
+    ('seedance-2.0', True, ['generate']),
+    ('seedance-2.0-fast', True, ['generate']),
+    ('seedance-2.0-mini', True, ['generate']),
+    ('seedance-2.5', True, ['generate', 'extend']),
+    ('wan-3.0', True, ['generate']),
+    ('wan-3.0-prime', True, ['generate']),
+]
+if len(sys.argv) == 3 and sys.argv[1] == '--catalog':
+    data = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))['data']
+    rows = [(r['id'], 'video_url' in r['reference_types'], r['supported_tasks'])
+            for r in data]
+
+if len({row[0] for row in rows}) != len(rows):
+    raise ValueError('Duplicate model ID in the catalog')
+tasks = {name: modes for name, accepts, modes in rows if accepts}
+print('All video models', len(rows))
 video_inputs = set(tasks)
 can_edit = {model for model, modes in tasks.items() if 'edit' in modes}
 can_extend = {model for model, modes in tasks.items() if 'extend' in modes}
@@ -26,17 +48,20 @@ print('Video input records', len(video_inputs))
 print('Edit candidates', sorted(can_edit))
 print('Extension without edit', sorted(can_extend - can_edit))
 print('False positives for edit', len(video_inputs - can_edit))
-assert 'magi-2' in video_inputs - can_edit
-assert 'seedance-2.5' in can_extend - can_edit
-assert 'muse-video-2' in can_edit & can_extend
+assert can_edit | can_extend <= video_inputs
 ```
 
 ```text
+All video models 17
 Video input records 10
 Edit candidates ['google-gemini-omni-1.2-flash', 'muse-video-2']
 Extension without edit ['happywan-video', 'seedance-2.5']
 False positives for edit 8
 ```
+
+## Check your picker against a fresh catalog
+
+Save the [public capability feed](https://api.deftrouter.com/v1/videos/models) as `models.json` and the code above as `verbs.py`. Run `python3 verbs.py --catalog models.json`. Compare the two sets of IDs with your current edit and extend menus. A changed count alone cannot tell you which product controls to adjust.
 
 ## What to show in the interface
 

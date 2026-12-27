@@ -16,7 +16,7 @@ We built these checks at Deftrouter to answer three questions before spending an
 
 ## Reproduce the results
 
-The 50 Python examples on pricing and recovery use public snapshots or clearly marked simulations. The 26 visual and media probes use the [same public nine-second MP4](https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4). Save it as `Deft-Muse2.mp4` in a working folder. Its SHA-256 is `69f3014e90233bce59a1d3b8e3bb5ff43189020321fccc802af45ef0053e9f16`. Follow each article's dependencies. The media probes use FFmpeg or Python with OpenCV and NumPy. None of the checks needs a paid generation. Prices, HTTP behavior, fonts and decoder results can change.
+The Deftrouter team used AI to prepare code and text and ran the examples against their stated inputs. The 25 job-recovery exercises simulate failure modes. They are not production incident reports. The 25 pricing and model examples use public snapshots or labeled assumptions. Two of them now accept saved API responses for independent checks. The 26 visual and media probes use the [same public nine-second MP4](https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4). Save it as `Deft-Muse2.mp4` in a working folder. Its SHA-256 is `69f3014e90233bce59a1d3b8e3bb5ff43189020321fccc802af45ef0053e9f16`. Follow each article's dependencies. The media probes use FFmpeg or Python with OpenCV and NumPy. None of the checks needs a paid generation. Prices, HTTP behavior, fonts and decoder results can change.
 
 The 25 Korean guides each include a shot plan, measured hook widths and a brief for Claude or ChatGPT. These are creative tests. We have no sales lift measurements.
 
@@ -41,7 +41,7 @@ For a review agent, give it a single linked Markdown file, the local filename an
 - [Which models survive a 32-second single-take brief at 1080p?](diagnostics/long-take-shortlist.md)
 - [Can you recover an image model ID from three price points?](diagnostics/output-fingerprints.md)
 - [Why sixteen extra rows can double an image estimate](diagnostics/pixel-cliff.md)
-- [Why a nine-second Muse 2 estimate moved by $0.009](diagnostics/quote-drift.md)
+- [A $0.009 gap between a Muse 2 quote and a nine-second rate estimate](diagnostics/quote-drift.md)
 - [Why a seven-row video price widget misses ten models](diagnostics/quote-join.md)
 - [Can an example total recover the original video rate?](diagnostics/rate-precision.md)
 - [When do reused Seedream references cost more than the output?](diagnostics/reference-budget.md)
