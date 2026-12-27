@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which second of a stereo ad deserves a mono listening test? · Deftrouter Field Lab</title><meta name="description" content="The largest one-second energy drop in the Deftrouter review clip occurs from 4 to 5 seconds. Averaging the two channels reduces the level there by 3.26 dB. The full clip drops only…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/video/audio-mono-check.html"><meta property="og:title" content="Which second of a stereo ad deserves a mono listening test?"><meta property="og:description" content="The largest one-second energy drop in the Deftrouter review clip occurs from 4 to 5 seconds. Averaging the two channels reduces the level there by 3.26 dB. The full clip drops only…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/video/audio-mono-check.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Which second of a stereo ad deserves a mono listening test?", "description": "The largest one-second energy drop in the Deftrouter review clip occurs from 4 to 5 seconds. Averaging the two channels reduces the level there by 3.26 dB. The full clip drops only…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/video/audio-mono-check.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/audio-mono-check.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#video">← All guides</a></div>
+<article><div class="label">Media delivery · English</div><h1>Which second of a stereo ad deserves a mono listening test?</h1>
+<p>The largest one-second energy drop in the Deftrouter review clip occurs from 4 to 5 seconds. Averaging the two channels reduces the level there by 3.26 dB. The full clip drops only 1.77 dB, which can hide that local change.</p>
+<p>For a single-speaker preview, compare the power of the arithmetic mono mix with the average of the two channel powers. Identical left and right samples give zero change. Opposing samples can cancel. The first metric is the normalized dot product across both channels.</p>
+<p><em>Measured 2026-12-27 UTC · Python 3.12.6 and FFmpeg 9.0.2</em></p>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<pre><code class="language-python">import array, math, subprocess, sys
+
+raw = subprocess.check_output([
+    &quot;ffmpeg&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-i&quot;, &quot;Deft-Muse2.mp4&quot;,
+    &quot;-map&quot;, &quot;0:a:0&quot;, &quot;-f&quot;, &quot;f32le&quot;, &quot;-&quot;
+])
+x = array.array(&quot;f&quot;, raw)
+if sys.byteorder != &quot;little&quot;:
+    x.byteswap()
+left, right = x[::2], x[1::2]
+assert len(left) == len(right) == 432000
+def measure(l, r):
+    a = sum(v*v for v in l)
+    b = sum(v*v for v in r)
+    cross = sum(x*y for x,y in zip(l, r))
+    similarity = cross / math.sqrt(a*b)
+    mono = sum(((x+y)/2)**2 for x,y in zip(l, r))
+    return similarity, 10*math.log10(mono/((a+b)/2))
+corr, loss = measure(left, right)
+print(f&quot;channel similarity {corr:.3f} | fold-down change {loss:+.2f} dB&quot;)
+for start in range(0, len(left), 48000):
+    _, loss = measure(left[start:start+48000], right[start:start+48000])
+    print(f&quot;{start//48000}-{start//48000+1} s | {loss:+.2f} dB&quot;)
+    assert loss &lt;= 1e-8
+</code></pre>
+<pre><code class="language-text">channel similarity 0.330 | fold-down change -1.77 dB
+0-1 s | -0.08 dB
+1-2 s | -0.35 dB
+2-3 s | -2.66 dB
+3-4 s | -1.55 dB
+4-5 s | -3.26 dB
+5-6 s | -2.80 dB
+6-7 s | -0.94 dB
+7-8 s | -0.03 dB
+8-9 s | -0.04 dB
+</code></pre>
+<h2>Where to listen first</h2>
+<p>Compare the original and mono versions from 4 to 5 seconds, then listen from 7 to 8 seconds as a control. The second window changes by just 0.03 dB. If a product cue disappears in mono, ask the mixer to examine its stereo placement before increasing the entire track.</p>
+<p>This experiment uses equal left and right weights on decoded samples. A particular phone, player or accessibility setting may mix channels differently. The calculation measures energy, so use a listening test to decide whether a message or sound was actually lost.</p>
+<p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://ffmpeg.org/ffmpeg.html">FFmpeg audio decoding</a> · <a href="https://ffmpeg.org/ffmpeg-filters.html#pan">FFmpeg audio mixing filters</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../video/audio-priming.html">Why 423 AAC packets still fit exactly nine seconds →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/audio-mono-check.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

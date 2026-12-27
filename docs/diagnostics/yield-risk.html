@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much retake capacity buys a 90% planning target? · Deftrouter Field Lab</title><meta name="description" content="With the hypothetical 80% independent acceptance rate, a budget for 15 attempts covers the goal about 65% of the time. Eighteen attempts raise the modeled chance to about 95%.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/yield-risk.html"><meta property="og:title" content="How much retake capacity buys a 90% planning target?"><meta property="og:description" content="With the hypothetical 80% independent acceptance rate, a budget for 15 attempts covers the goal about 65% of the time. Eighteen attempts raise the modeled chance to about 95%."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/yield-risk.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How much retake capacity buys a 90% planning target?", "description": "With the hypothetical 80% independent acceptance rate, a budget for 15 attempts covers the goal about 65% of the time. Eighteen attempts raise the modeled chance to about 95%.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/yield-risk.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/yield-risk.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>How much retake capacity buys a 90% planning target?</h1>
+<p>With the hypothetical 80% independent acceptance rate, a budget for 15 attempts covers the goal about 65% of the time. Eighteen attempts raise the modeled chance to about 95%.</p>
+<p>A catalog team needs at least 12 usable six-second clips from a run of Magi 2 at 1080p. Finance budgets 15 attempts because 12 divided by 0.8 equals 15. An expected count still leaves substantial probability of coming up short.</p>
+<p>Assume an illustrative 80% acceptance probability for each completed paid attempt. Compute the probability of reaching 12 approvals by summing the binomial tail. This is a planning model. No acceptance rate was measured for Magi 2.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from math import comb
+from decimal import Decimal as D
+goal, probability = 12, D('0.8')
+clip = 6 * D('0.09')
+def chance(attempts):
+    return sum(comb(attempts, k) * probability**k * (1-probability)**(attempts-k)
+               for k in range(goal, attempts+1))
+n = next(attempts for attempts in range(goal, 101) if chance(attempts) &gt;= D('0.9'))
+for count in (15, n):
+    print(count, 'attempts', round(100*chance(count), 2), '%', 'ceiling USD', count * clip)
+assert chance(n-1) &lt; D('0.9') &lt;= chance(n)
+assert chance(15) &lt; D('0.9')
+</code></pre>
+<pre><code class="language-text">15 attempts 64.82 % ceiling USD 8.10
+18 attempts 94.87 % ceiling USD 9.72
+</code></pre>
+<h2>Budget for a probability, then review each take</h2>
+<p>Set aside the larger amount as a conditional retake reserve. Release it only for individually approved attempts. Stop once the editor has enough accepted clips. The printed ceiling assumes identical prices and that every planned attempt is paid.</p>
+<p>Common failure causes such as a bad source still make repeated attempts dependent. If several labels fail in the same place, fix the source before spending the reserve. Replace the hypothetical acceptance rate with reviewed outcomes for comparable briefs and replace the price with a new quote.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://api.deftrouter.com/v1/videos/models">Deftrouter video capabilities</a> · <a href="https://deftrouter.com/help#magi-2">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/audio-tristate.html">A toggle, a default and an audio upload answer three different questions →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/yield-risk.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

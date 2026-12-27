@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Are thin black bars hiding inside a vertical product ad? · Deftrouter Field Lab</title><meta name="description" content="A vertical file can still contain baked-in horizontal or vertical bars. A few black pixels on the edge may simply be the product shadow. A useful detector checks how far dark lines…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/picture/black-border-detector.html"><meta property="og:title" content="Are thin black bars hiding inside a vertical product ad?"><meta property="og:description" content="A vertical file can still contain baked-in horizontal or vertical bars. A few black pixels on the edge may simply be the product shadow. A useful detector checks how far dark lines…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/picture/black-border-detector.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Are thin black bars hiding inside a vertical product ad?", "description": "A vertical file can still contain baked-in horizontal or vertical bars. A few black pixels on the edge may simply be the product shadow. A useful detector checks how far dark lines…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/picture/black-border-detector.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/black-border-detector.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#picture">← All guides</a></div>
+<article><div class="label">Visual QA · English</div><h1>Are thin black bars hiding inside a vertical product ad?</h1>
+<p>A vertical file can still contain baked-in horizontal or vertical bars. A few black pixels on the edge may simply be the product shadow. A useful detector checks how far dark lines extend along an edge and how long they persist.</p>
+<p>All four edges in <a href="https://deftrouter.com/tools/product-photo-video-ad#sample-evidence">Deftrouter’s completed sample</a> measure <strong>zero persistent black pixels of bar thickness</strong> under the rule below.</p>
+<h2>Reproduce the measurement</h2>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">original Deftrouter example MP4</a> as <code>Deft-Muse2.mp4</code> in your working directory. The figures below use Python 3.12, OpenCV 5.0.0 and NumPy 2.2.6. Frame numbers start at zero.</p>
+<p>Classify a row or column as dark when at least 98% of its grayscale values are 16 or less. Require that condition in at least 95% of frames. Starting at the outside edge, count consecutive lines that pass.</p>
+<p>The two assertions exercise the detector using an eight-row synthetic strip in the measurement array. They leave the original video untouched.</p>
+<pre><code class="language-python">import cv2 as cv
+import numpy as np
+
+cap = cv.VideoCapture(&quot;Deft-Muse2.mp4&quot;)
+assert cap.isOpened() and cap.get(cv.CAP_PROP_FPS) == 24
+
+def frames():
+    for i in range(216):
+        ok, frame = cap.read()
+        assert ok and frame.shape == (1280, 720, 3)
+        yield i, frame
+    assert not cap.read()[0]
+    cap.release()
+
+rows, columns = [], []
+for _, image in frames():
+    gray = cv.cvtColor(image, cv.COLOR_BGR2GRAY)
+    near_black = gray &lt;= 16
+    rows.append(np.mean(near_black, axis=1))
+    columns.append(np.mean(near_black, axis=0))
+
+def persistent(edge):
+    fraction = np.mean(edge &gt;= 0.98, axis=0)
+    return int(np.cumprod(fraction &gt;= 0.95).sum())
+
+rows, columns = np.asarray(rows), np.asarray(columns)
+for label, edge in [(&quot;top&quot;, rows), (&quot;bottom&quot;, rows[:, ::-1]),
+                    (&quot;left&quot;, columns), (&quot;right&quot;, columns[:, ::-1])]:
+    print(f&quot;{label} | bar {persistent(edge)} px | &quot;
+          f&quot;peak dark share in first 12 lines {edge[:, :12].max():.1%}&quot;)
+
+probe = rows.copy()
+probe[:, :8] = 1
+assert persistent(probe) == 8
+probe[:24, :8] = 0
+assert persistent(probe) == 0
+</code></pre>
+<pre><code class="language-text">top | bar 0 px | peak dark share in first 12 lines 3.9%
+bottom | bar 0 px | peak dark share in first 12 lines 1.5%
+left | bar 0 px | peak dark share in first 12 lines 5.5%
+right | bar 0 px | peak dark share in first 12 lines 0.0%
+</code></pre>
+<h2>Why the time condition matters</h2>
+<p>The left edge reaches a 5.5% dark share in a single inspected column. Even that peak is far below the 98% line threshold. The artificial eight-row bar passes when present throughout the clip and fails when missing for its first second.</p>
+<p>The detector is specific to near-black, full-length borders. It can miss colored padding, blurred side fills, temporary letterboxing or bars covered by titles. For a compilation, repeat the check separately inside each shot so a short padded segment cannot hide in the average.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../picture/can-rim-angle.html">Did the product straighten between the splash and the offer? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/black-border-detector.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two short references can consume a second that your Wan calculator missed · Deftrouter Field Lab</title><meta name="description" content="Changing the second input from 1,500 to 1,501 milliseconds brings the combined billable length to 31 seconds. That exceeds the listed cap.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/wan-round-once.html"><meta property="og:title" content="Two short references can consume a second that your Wan calculator missed"><meta property="og:description" content="Changing the second input from 1,500 to 1,501 milliseconds brings the combined billable length to 31 seconds. That exceeds the listed cap."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/wan-round-once.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Two short references can consume a second that your Wan calculator missed", "description": "Changing the second input from 1,500 to 1,501 milliseconds brings the combined billable length to 31 seconds. That exceeds the listed cap.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/wan-round-once.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/wan-round-once.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>Two short references can consume a second that your Wan calculator missed</h1>
+<p>Changing the second input from 1,500 to 1,501 milliseconds brings the combined billable length to 31 seconds. That exceeds the listed cap.</p>
+<p>Suppose an editor reserves 27 seconds of output and attaches two clips measuring 1.5 seconds each. The public Wan 3.0 record caps combined time at 30 seconds. What changes if the edit system adds one millisecond to the second reference?</p>
+<p>Round the sum of the measured input milliseconds up once, then add the requested output. Rounding every input separately overstates the first example. Dropping fractional seconds hides the failure in the second.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from decimal import Decimal as D
+rate = D('0.039')   # USD per billed second
+ceiling = 30
+def billed(inputs_ms, output):
+    return output + (sum(inputs_ms) + 999) // 1000
+
+for durations in ([1500, 1500], [1500, 1501]):
+    seconds = billed(durations, 27)
+    print(durations, seconds, 's', str(rate * seconds)+' USD' if seconds &lt;= ceiling else 'over cap')
+    print('Longest candidate output', ceiling - billed(durations, 0), 's')
+
+assert billed([1500, 1500], 27) == 30
+assert billed([1500, 1501], 27) == 31
+assert 27 + sum((ms + 999)//1000 for ms in [1500, 1500]) == 31
+</code></pre>
+<pre><code class="language-text">[1500, 1500] 30 s 1.170 USD
+Longest candidate output 27 s
+[1500, 1501] 31 s over cap
+Longest candidate output 26 s
+</code></pre>
+<h2>The one-millisecond decision</h2>
+<p>Trim the input after measuring the file the service will actually receive, or reduce the output to 26 seconds. Store durations as integers in milliseconds until the explicit ceiling operation. The clip count, individual minima and total input cap also need checks.</p>
+<p>This is a boundary test for the public combined-duration field and the 480p generation rate. A timecode display rounded to a tenth cannot establish actual eligibility. Verify the upload’s measured durations and get the exact quote.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/videos/models">Deftrouter video capabilities</a> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://deftrouter.com/help#quote">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/yield-risk.html">How much retake capacity buys a 90% planning target? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/wan-round-once.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

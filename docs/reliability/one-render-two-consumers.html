@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two queue consumers picked up the same approved video · Deftrouter Field Lab</title><meta name="description" content="A redelivered message reaches two workers before either sees a task ID. A client-side “look up then submit” check leaves a race between the read and the write. Make the claim itself…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/one-render-two-consumers.html"><meta property="og:title" content="Two queue consumers picked up the same approved video"><meta property="og:description" content="A redelivered message reaches two workers before either sees a task ID. A client-side “look up then submit” check leaves a race between the read and the write. Make the claim itself…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/one-render-two-consumers.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Two queue consumers picked up the same approved video", "description": "A redelivered message reaches two workers before either sees a task ID. A client-side “look up then submit” check leaves a race between the read and the write. Make the claim itself…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/one-render-two-consumers.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/one-render-two-consumers.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Two queue consumers picked up the same approved video</h1>
+<p>A redelivered message reaches two workers before either sees a task ID. A client-side “look up then submit” check leaves a race between the read and the write. Make the claim itself an atomic insert.</p>
+<p>This offline race uses two independent SQLite connections and a synthetic approval ID. A winner may enter a dispatch workflow. Neither thread sends a request. <a href="https://deftrouter.com/help#create-video">Deftrouter’s submission guide</a> explains the separate request identifier to retain at that boundary.</p>
+<pre><code class="language-python">import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Barrier
+
+def claim(path, barrier):
+    db = sqlite3.connect(path, timeout=10)
+    try:
+        barrier.wait(timeout=5)
+        with db:
+            cursor = db.execute(
+                &quot;INSERT INTO claims(approval) VALUES (?) ON CONFLICT(approval) DO NOTHING&quot;,
+                (&quot;approved-take-41&quot;,),
+            )
+            return cursor.rowcount
+    finally:
+        db.close()
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / &quot;claims.db&quot;
+    db = sqlite3.connect(path)
+    db.execute(&quot;CREATE TABLE claims(approval TEXT PRIMARY KEY)&quot;)
+    db.close()
+    gate = Barrier(2)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(claim, path, gate) for _ in range(2)]
+        results = sorted(f.result() for f in futures)
+    assert results == [0, 1]
+    assert claim(path, Barrier(1)) == 0
+    print(&quot;dispatch slots&quot;, sum(results))
+    print(&quot;redelivery blocked&quot;, True)
+</code></pre>
+<pre><code class="language-text">dispatch slots 1
+redelivery blocked True
+</code></pre>
+<p>Use a stable business approval ID that survives queue retries. A deliberate retake gets a new approval. A new delivery of an old message keeps its existing ID.</p>
+<p>This is a single-database guarantee. Separate machines with independent local files will each see a winner. A worker crash after claiming requires reconciliation before the claim can be resolved.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/order-downloads-by-slack.html">Three clips are ready and the archive worker has one transfer slot →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/one-render-two-consumers.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

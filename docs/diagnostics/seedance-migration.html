@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Seedance reference boards need a recut before a 2.5 trial? · Deftrouter Field Lab</title><meta name="description" content="A 1.2-second insert fits the tested 2.0 aggregate window alongside 2.8 seconds of footage, but fails the 2.5 per-clip minimum.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/seedance-migration.html"><meta property="og:title" content="Which Seedance reference boards need a recut before a 2.5 trial?"><meta property="og:description" content="A 1.2-second insert fits the tested 2.0 aggregate window alongside 2.8 seconds of footage, but fails the 2.5 per-clip minimum."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/seedance-migration.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Which Seedance reference boards need a recut before a 2.5 trial?", "description": "A 1.2-second insert fits the tested 2.0 aggregate window alongside 2.8 seconds of footage, but fails the 2.5 per-clip minimum.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/seedance-migration.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/seedance-migration.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>Which Seedance reference boards need a recut before a 2.5 trial?</h1>
+<p>A 1.2-second insert fits the tested 2.0 aggregate window alongside 2.8 seconds of footage, but fails the 2.5 per-clip minimum.</p>
+<p>A team migrates saved reference boards from Seedance 2.0 to 2.5. The newer row advertises more clips and more total time. A board of quick inserts can still fail a minimum on individual clips.</p>
+<p>Check the old aggregate window and the new per-clip floor separately. The first array is a cut with a short insert. The second is a longer board with four shots. The third is a control. Each synthetic duration is in milliseconds.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python"># maximum clips, aggregate minimum, aggregate maximum, per-clip minimum if shown
+rules = {'seedance-2.0': (3, 1801, 15199, None), 'seedance-2.5': (10, 2000, 30000, 2000)}
+def screen(cuts, rule):
+    count, low, high, clip = rule
+    if len(cuts) &gt; count:
+        return 'clip count'
+    if not low &lt;= sum(cuts) &lt;= high:
+        return 'total duration'
+    if clip is not None and min(cuts) &lt; clip:
+        return 'short insert'
+    return 'passes listed checks'
+
+boards = [[1200, 2800], [4000, 4000, 4000, 4000], [2000, 2500]]
+for board in boards:
+    print(board, [screen(board, rule) for rule in rules.values()])
+assert screen(boards[0], rules['seedance-2.5']) == 'short insert'
+assert screen(boards[1], rules['seedance-2.0']) == 'clip count'
+</code></pre>
+<pre><code class="language-text">[1200, 2800] ['passes listed checks', 'short insert']
+[4000, 4000, 4000, 4000] ['clip count', 'passes listed checks']
+[2000, 2500] ['passes listed checks', 'passes listed checks']
+</code></pre>
+<h2>A recut queue for migration day</h2>
+<p>Send the first board to the editor with the offending timecode. Extend the insert with intentional handles if the art direction permits. Board two illustrates why a migration can also rescue a previously overlong composition.</p>
+<p>An absent per-clip floor in this projection means that the test makes no decision on that dimension. Passing the screen gives a candidate for a real quote. Recheck the current fields, reference types, ownership and upload requirements before proceeding.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/videos/models">Deftrouter video capabilities</a> · <a href="https://deftrouter.com/help#seedance-2.5">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/tier-swap.html">Can a client switch Seedance variants and preserve the selected resolution? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/seedance-migration.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

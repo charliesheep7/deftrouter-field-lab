@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many successful prefix reads repay a cache write? · Deftrouter Field Lab</title><meta name="description" content="One successful read offsets a normal write in this example. The one-hour write needs two successful reads.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/cache-reuse.html"><meta property="og:title" content="How many successful prefix reads repay a cache write?"><meta property="og:description" content="One successful read offsets a normal write in this example. The one-hour write needs two successful reads."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/cache-reuse.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How many successful prefix reads repay a cache write?", "description": "One successful read offsets a normal write in this example. The one-hour write needs two successful reads.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/cache-reuse.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/cache-reuse.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>How many successful prefix reads repay a cache write?</h1>
+<p>One successful read offsets a normal write in this example. The one-hour write needs two successful reads.</p>
+<p>A long policy prefix appears in several short reviews. The team wants to know how often it must actually hit the cache to justify a write. Model the prefix in isolation using GPT-6.3 Astra’s public ordinary-band rates. Each copy contains 40,000 tokens.</p>
+<p>Assume the first prefix is billed at one listed write rate. Each successful reuse is billed at the read rate instead of the ordinary input rate. Hold the other input and all output constant. This compares billing categories and makes no assumption that the client can force a write or select a lifetime.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from decimal import Decimal as D
+normal, read = D('7.2'), D('0.36')
+writes = {'cache_write': D('9'), 'cache_write_1h': D('18')}
+million_tokens = D('0.04')
+
+for category, write in writes.items():
+    hits = 0
+    while write + hits * read &gt;= (hits + 1) * normal:
+        hits += 1
+    saving = ((hits + 1)*normal - write - hits*read) * million_tokens
+    assert saving &gt; 0
+    assert write + (hits-1)*read &gt;= hits*normal
+    print(category, 'reads to save', hits, 'first saving USD', saving.normalize())
+</code></pre>
+<pre><code class="language-text">cache_write reads to save 1 first saving USD 0.2016
+cache_write_1h reads to save 2 first saving USD 0.1152
+</code></pre>
+<h2>A measurement plan for a prefix-heavy service</h2>
+<p>Count successful reads from actual usage records. Five repeated calls with unique prefixes may yield zero reads. A rewrite after expiry changes the calculation by introducing another write. Break the run into intervals that contain one observed write each.</p>
+<p>These figures exclude long-context pricing and any extra uncached content. Before making a commitment, verify today’s input, read and write rates and confirm the accounting categories available on the route.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://deftrouter.com/help#gpt-6.3-astra/pricing">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/choose-upgrades.html">Which shots deserve the limited 720p upgrade budget? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/cache-reuse.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

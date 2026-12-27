@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which line in a Muse 2 receipt lets me recover my video? · Deftrouter Field Lab</title><meta name="description" content="A laptop shuts down while a Deftrouter Muse 2 kit is running. The operator finds a receipt. It may contain a local submission identifier, a video task ID, or a partial write. Only a…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/recover-muse-receipt.html"><meta property="og:title" content="Which line in a Muse 2 receipt lets me recover my video?"><meta property="og:description" content="A laptop shuts down while a Deftrouter Muse 2 kit is running. The operator finds a receipt. It may contain a local submission identifier, a video task ID, or a partial write. Only a…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/recover-muse-receipt.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Which line in a Muse 2 receipt lets me recover my video?", "description": "A laptop shuts down while a Deftrouter Muse 2 kit is running. The operator finds a receipt. It may contain a local submission identifier, a video task ID, or a partial write. Only a…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/recover-muse-receipt.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/recover-muse-receipt.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Which line in a Muse 2 receipt lets me recover my video?</h1>
+<p>A laptop shuts down while a <a href="https://deftrouter.com/tools/product-photo-video-ad#recovery">Deftrouter Muse 2 kit</a> is running. The operator finds a receipt. It may contain a local submission identifier, a video task ID, or a partial write. Only a complete task ID from a trusted receipt can identify the video to the status endpoint.</p>
+<p>The offline classifier below mirrors this kit’s two-line layout. It deliberately has no generation path. The examples use synthetic identifiers and print decisions only.</p>
+<pre><code class="language-python">import re
+
+def classify(receipt):
+    lines = receipt.splitlines()
+    if not lines or not re.fullmatch(r&quot;Idempotency-Key [a-f0-9]{32}&quot;, lines[0]):
+        return &quot;inspect the original receipt&quot;
+    if len(lines) == 1:
+        return &quot;look up the missing task in Task Logs&quot;
+    if len(lines) != 2 or not re.fullmatch(r&quot;task_[A-Za-z0-9]{32}&quot;, lines[1]):
+        return &quot;hold for manual reconciliation&quot;
+    return &quot;resume by task ID&quot;
+
+first = &quot;Idempotency-Key &quot; + &quot;a&quot; * 32 + &quot;\n&quot;
+task = &quot;task_&quot; + &quot;X&quot; * 32
+cases = [first, first + task[:12], first + task, first + task + &quot;\n&quot; + task]
+actions = [classify(case) for case in cases]
+assert actions.count(&quot;resume by task ID&quot;) == 1
+assert actions[2] == &quot;resume by task ID&quot;
+assert classify(task) == &quot;inspect the original receipt&quot;
+for name, action in zip([&quot;no ID&quot;, &quot;torn line&quot;, &quot;complete&quot;, &quot;extra ID&quot;], actions):
+    print(name, &quot;→&quot;, action)
+</code></pre>
+<pre><code class="language-text">no ID → look up the missing task in Task Logs
+torn line → hold for manual reconciliation
+complete → resume by task ID
+extra ID → hold for manual reconciliation
+</code></pre>
+<p>For the complete case, run <code>python3 render.py --resume TASK_ID</code> in the unzipped kit, replacing the placeholder with the receipt’s second line. Use the original API key locally. If the line is missing, check <a href="https://deftrouter.com/usage-logs">Task Logs</a> before making any spending decision.</p>
+<p>The pattern is specific to this kit revision. It cannot prove ownership, completion or whether money changed hands. A malformed receipt can still represent accepted work.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/retry-after-poll-clock.html">Convert Retry-After into one deadline for a video status read →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/recover-muse-receipt.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

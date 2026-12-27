@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why 423 AAC packets still fit exactly nine seconds · Deftrouter Field Lab</title><meta name="description" content="Counting 423 AAC packets at 1,024 samples each suggests 433,152 samples per channel. The decoded Deftrouter soundtrack contains 432,000. At 48 kHz the difference is 24 milliseconds…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/video/audio-priming.html"><meta property="og:title" content="Why 423 AAC packets still fit exactly nine seconds"><meta property="og:description" content="Counting 423 AAC packets at 1,024 samples each suggests 433,152 samples per channel. The decoded Deftrouter soundtrack contains 432,000. At 48 kHz the difference is 24 milliseconds…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/video/audio-priming.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Why 423 AAC packets still fit exactly nine seconds", "description": "Counting 423 AAC packets at 1,024 samples each suggests 433,152 samples per channel. The decoded Deftrouter soundtrack contains 432,000. At 48 kHz the difference is 24 milliseconds…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/video/audio-priming.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/audio-priming.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#video">← All guides</a></div>
+<article><div class="label">Media delivery · English</div><h1>Why 423 AAC packets still fit exactly nine seconds</h1>
+<p>Counting 423 AAC packets at 1,024 samples each suggests 433,152 samples per channel. The decoded Deftrouter soundtrack contains 432,000. At 48 kHz the difference is 24 milliseconds, enough to confuse an automated duration check.</p>
+<p>Inspect the trim information on the encoded packets alongside a real decode. This sample has 1,024 priming samples at the start and 128 excess samples at the end. The first timestamp is negative. The last packet’s presentation duration is already shortened to 896 samples.</p>
+<p><em>Measured 2026-12-27 UTC · Python 3.12.6, ffprobe and FFmpeg 9.0.2</em></p>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<pre><code class="language-python">from collections import Counter
+import json, subprocess
+
+f = &quot;Deft-Muse2.mp4&quot;
+d = json.loads(subprocess.check_output([
+    &quot;ffprobe&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-select_streams&quot;, &quot;a:0&quot;, &quot;-of&quot;, &quot;json&quot;,
+    &quot;-show_packets&quot;, &quot;-show_streams&quot;, f
+]))
+s = d[&quot;streams&quot;][0]
+p = d[&quot;packets&quot;]
+assert s[&quot;time_base&quot;] == &quot;1/48000&quot; and s[&quot;channels&quot;] == 2
+skip = sum(x.get(&quot;skip_samples&quot;, 0) for q in p for x in q.get(&quot;side_data_list&quot;, []))
+tail = sum(x.get(&quot;discard_padding&quot;, 0) for q in p for x in q.get(&quot;side_data_list&quot;, []))
+block = Counter(q[&quot;duration&quot;] for q in p).most_common(1)[0][0]
+raw = subprocess.check_output([
+    &quot;ffmpeg&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-i&quot;, f, &quot;-map&quot;, &quot;0:a:0&quot;, &quot;-f&quot;, &quot;s16le&quot;, &quot;-&quot;
+])
+decoded, remainder = divmod(len(raw), 2 * s[&quot;channels&quot;])
+assert remainder == 0 and p[0][&quot;pts&quot;] == -skip
+print(&quot;packets&quot;, len(p), &quot;nominal samples each&quot;, block)
+print(&quot;skip at start&quot;, skip, &quot;discard at end&quot;, tail)
+print(&quot;last packet duration&quot;, p[-1][&quot;duration&quot;])
+print(&quot;decoded samples per channel&quot;, decoded)
+assert len(p) * block - skip - tail == decoded == s[&quot;duration_ts&quot;]
+assert p[-1][&quot;pts&quot;] + p[-1][&quot;duration&quot;] == decoded
+</code></pre>
+<pre><code class="language-text">packets 423 nominal samples each 1024
+skip at start 1024 discard at end 128
+last packet duration 896
+decoded samples per channel 432000
+</code></pre>
+<h2>What a duration validator should compare</h2>
+<p>The two paths agree. Starting from nominal block capacity, subtract the leading and trailing allowances once. Starting from timestamps, add the last packet’s already adjusted duration to its start. Compare both with the decoded count per channel.</p>
+<p>A validator that subtracts the 128 samples again from the shortened packet duration would cut valid audio. Other AAC containers or decoder versions may express this information differently. Keep a real decoded count as a cross-check and investigate a discrepancy before moving the soundtrack.</p>
+<p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://ffmpeg.org/ffprobe.html">ffprobe packet inspection</a> · <a href="https://ffmpeg.org/ffmpeg.html">FFmpeg decoding and stream selection</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../video/container-startup-prefix.html">How far into an MP4 is the first complete video packet? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/audio-priming.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

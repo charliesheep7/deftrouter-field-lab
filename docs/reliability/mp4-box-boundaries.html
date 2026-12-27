@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detect a truncated video before sending it to an editor · Deftrouter Field Lab</title><meta name="description" content="A client saved a file ending in .mp4. The content type looks right, but the connection may have ended inside the media payload. A cheap structural check can catch some broken…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/mp4-box-boundaries.html"><meta property="og:title" content="Detect a truncated video before sending it to an editor"><meta property="og:description" content="A client saved a file ending in .mp4. The content type looks right, but the connection may have ended inside the media payload. A cheap structural check can catch some broken…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/mp4-box-boundaries.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Detect a truncated video before sending it to an editor", "description": "A client saved a file ending in .mp4. The content type looks right, but the connection may have ended inside the media payload. A cheap structural check can catch some broken…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/mp4-box-boundaries.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/mp4-box-boundaries.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Detect a truncated video before sending it to an editor</h1>
+<p>A client saved a file ending in <code>.mp4</code>. The content type looks right, but the connection may have ended inside the media payload. A cheap structural check can catch some broken transfers before an editor opens them.</p>
+<p><a href="https://deftrouter.com/help#download">Deftrouter delivers completed clips as MP4</a>. This offline exercise reads synthetic top-level box headers, including extended sizes. The payloads below are deliberately too small to contain playable media.</p>
+<pre><code class="language-python">from struct import pack, unpack_from
+
+def scan(data):
+    pos = 0
+    kinds = []
+    while pos &lt; len(data):
+        remaining = len(data) - pos
+        if remaining &lt; 8:
+            raise ValueError(&quot;partial header&quot;)
+        size, kind = unpack_from(&quot;&gt;I4s&quot;, data, pos)
+        header = 8
+        if size == 1:
+            if remaining &lt; 16:
+                raise ValueError(&quot;partial extended header&quot;)
+            size = unpack_from(&quot;&gt;Q&quot;, data, pos + 8)[0]
+            header = 16
+        elif size == 0:
+            size = remaining
+        if size &lt; header or size &gt; remaining:
+            raise ValueError(&quot;box exceeds boundary&quot;)
+        kinds.append(kind.decode(&quot;ascii&quot;))
+        pos += size
+    return kinds
+
+sample = pack(&quot;&gt;I4s&quot;, 12, b&quot;ftyp&quot;) + b&quot;demo&quot;
+sample += pack(&quot;&gt;I4sQ&quot;, 1, b&quot;mdat&quot;, 20) + b&quot;data&quot;
+assert scan(sample) == [&quot;ftyp&quot;, &quot;mdat&quot;]
+assert scan(pack(&quot;&gt;I4s&quot;, 0, b&quot;free&quot;)) == [&quot;free&quot;]
+print(&quot;boxes&quot;, *scan(sample))
+for damaged in [sample[:-1], sample[:15], sample[:21]]:
+    try:
+        scan(damaged)
+    except ValueError as error:
+        print(error)
+    else:
+        raise AssertionError(&quot;truncation missed&quot;)
+</code></pre>
+<pre><code class="language-text">boxes ftyp mdat
+box exceeds boundary
+partial header
+partial extended header
+</code></pre>
+<p>All three damaged fixtures keep the original file extension and first bytes. The scanner distinguishes a truncated payload from two kinds of incomplete headers.</p>
+<p>Passing this test says only that the scanned box boundaries fit. A missing complete box, a zero-size final box, corrupt codecs or invalid timestamps can still escape it. Run a real media decoder before delivery and retain the task ID for another authorized download if needed.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/one-render-two-consumers.html">Two queue consumers picked up the same approved video →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/mp4-box-boundaries.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A missing 4 MP fast price can silently break an image configurator · Deftrouter Field Lab</title><meta name="description" content="At 4 MP, the snapshot lists a Quality price and leaves Fast unpriced. Choosing Fast at the next larger listed size would actually raise the estimate.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/flux-missing-tier.html"><meta property="og:title" content="A missing 4 MP fast price can silently break an image configurator"><meta property="og:description" content="At 4 MP, the snapshot lists a Quality price and leaves Fast unpriced. Choosing Fast at the next larger listed size would actually raise the estimate."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/flux-missing-tier.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "A missing 4 MP fast price can silently break an image configurator", "description": "At 4 MP, the snapshot lists a Quality price and leaves Fast unpriced. Choosing Fast at the next larger listed size would actually raise the estimate.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/flux-missing-tier.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/flux-missing-tier.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>A missing 4 MP fast price can silently break an image configurator</h1>
+<p>At 4 MP, the snapshot lists a Quality price and leaves Fast unpriced. Choosing Fast at the next larger listed size would actually raise the estimate.</p>
+<p>A designer selects “fast” and 4 MP in separate menus. Both labels exist in the Deftrouter FLUX 3.1 price feed. Their combination was absent in the snapshot. Computing a Cartesian product of the controls would present a choice for which the client cannot display a supported price.</p>
+<p>Split each published key into a mode and an integer megapixel label. Sorting the integer avoids placing 12 MP before 2 MP. Return only priced paths and ask the designer to review a different mode or size.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from decimal import Decimal as D
+prices = {'fast-12mp': D('0.099'),
+ 'fast-16mp': D('0.125'),
+ 'fast-1mp': D('0.017'),
+ 'fast-2mp': D('0.027'),
+ 'fast-8mp': D('0.075'),
+ 'quality-12mp': D('0.225'),
+ 'quality-16mp': D('0.299'),
+ 'quality-1mp': D('0.034'),
+ 'quality-2mp': D('0.047'),
+ 'quality-4mp': D('0.067'),
+ 'quality-8mp': D('0.145')}
+matrix = {}
+for token, amount in prices.items():
+    mode, level = token.rsplit('-', 1)
+    matrix.setdefault(mode, {})[int(level.removesuffix('mp'))] = amount
+
+for mode in sorted(matrix):
+    print(mode, sorted(matrix[mode]))
+missing = set(matrix['quality']) - set(matrix['fast'])
+assert missing == {4}
+for mode, level in [('fast', 4), ('quality', 4), ('fast', 8)]:
+    price = matrix[mode].get(level)
+    print(mode, level, 'MP', 'unpriced' if price is None else str(price)+' USD')
+</code></pre>
+<pre><code class="language-text">fast [1, 2, 8, 12, 16]
+quality [1, 2, 4, 8, 12, 16]
+fast 4 MP unpriced
+quality 4 MP 0.067 USD
+fast 8 MP 0.075 USD
+</code></pre>
+<h2>Keep the choice with the designer</h2>
+<p>When 4 MP is mandatory, quote the listed quality path. If the client wants the fast mode, ask whether a different size is acceptable. Automatically changing either control can change both the creative and the budget.</p>
+<p>The missing entry is a dated observation. It does not establish a permanent model limitation. Refresh the public table, check the current model options and check key access before placing an order.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://deftrouter.com/help#flux-3.1">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/image-canvas-test.html">Can a 12-panel strip fit into one Seedream canvas? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/flux-missing-tier.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

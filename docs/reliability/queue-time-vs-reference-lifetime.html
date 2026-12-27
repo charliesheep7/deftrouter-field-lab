@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will both reference frames still exist when the render starts? · Deftrouter Field Lab</title><meta name="description" content="A merchandiser approves a video several minutes after uploading the first frame. The second frame arrived later and has more time remaining. Treat the pair as a single dependency with…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/queue-time-vs-reference-lifetime.html"><meta property="og:title" content="Will both reference frames still exist when the render starts?"><meta property="og:description" content="A merchandiser approves a video several minutes after uploading the first frame. The second frame arrived later and has more time remaining. Treat the pair as a single dependency with…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/queue-time-vs-reference-lifetime.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Will both reference frames still exist when the render starts?", "description": "A merchandiser approves a video several minutes after uploading the first frame. The second frame arrived later and has more time remaining. Treat the pair as a single dependency with…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/queue-time-vs-reference-lifetime.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/queue-time-vs-reference-lifetime.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Will both reference frames still exist when the render starts?</h1>
+<p>A merchandiser approves a video several minutes after uploading the first frame. The second frame arrived later and has more time remaining. Treat the pair as a single dependency with a deadline set by the first reference to expire.</p>
+<p>Deftrouter returns <code>expires_in</code> with uploads. The <a href="https://deftrouter.com/help#reuse">reference guide</a> describes their limited lifetime. Use one clock throughout this offline simulation. Synthetic times measure seconds from session start.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Upload:
+    role: str
+    sent_at: int
+    expires_in: int
+
+    def deadline(self):
+        return self.sent_at + self.expires_in
+
+def plan(files, now, queue_seconds, margin):
+    arrival = now + queue_seconds + margin
+    return {f.role: f.deadline() - arrival for f in files}
+
+frames = [Upload(&quot;first&quot;, 0, 600), Upload(&quot;last&quot;, 175, 600)]
+slack = plan(frames, now=490, queue_seconds=90, margin=30)
+assert slack == {&quot;first&quot;: -10, &quot;last&quot;: 165}
+refresh = [name for name, seconds in slack.items() if seconds &lt;= 0]
+assert refresh == [&quot;first&quot;]
+assert plan(frames, 500, 70, 30)[&quot;first&quot;] == 0
+for name, extra in slack.items():
+    print(name, f&quot;{extra:+d} s&quot;)
+print(&quot;revisit&quot;, *refresh)
+</code></pre>
+<pre><code class="language-text">first -10 s
+last +165 s
+revisit first
+</code></pre>
+<p>The editor has 110 seconds left on the first frame, but the local queue and safety allowance consume 120. Starting the clock at upload dispatch gives a conservative estimate. A zero margin also fails the check.</p>
+<p>This is for a new, unsent job. If a reference changes, obtain a fresh quote for the revised body. After a possible submission, preserve the original body and investigate the existing job first.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/recover-muse-receipt.html">Which line in a Muse 2 receipt lets me recover my video? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/queue-time-vs-reference-lifetime.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

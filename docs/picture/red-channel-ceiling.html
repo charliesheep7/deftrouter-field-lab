@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Are the orange highlights actually blowing out to white? · Deftrouter Field Lab</title><meta name="description" content="A red-channel warning flashes over a tangerine product shot. At the strongest warning in the Deftrouter example, 6.643% of the frame’s red samples are near the ceiling. The share of…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/picture/red-channel-ceiling.html"><meta property="og:title" content="Are the orange highlights actually blowing out to white?"><meta property="og:description" content="A red-channel warning flashes over a tangerine product shot. At the strongest warning in the Deftrouter example, 6.643% of the frame’s red samples are near the ceiling. The share of…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/picture/red-channel-ceiling.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Are the orange highlights actually blowing out to white?", "description": "A red-channel warning flashes over a tangerine product shot. At the strongest warning in the Deftrouter example, 6.643% of the frame’s red samples are near the ceiling. The share of…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/picture/red-channel-ceiling.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/red-channel-ceiling.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#picture">← All guides</a></div>
+<article><div class="label">Visual QA · English</div><h1>Are the orange highlights actually blowing out to white?</h1>
+<p>A red-channel warning flashes over a tangerine product shot. At the strongest warning in the <a href="https://deftrouter.com/tools/product-photo-video-ad#example">Deftrouter example</a>, <strong>6.643%</strong> of the frame’s red samples are near the ceiling. The share of pixels near the ceiling in all three channels rounds to <strong>0.000%</strong>.</p>
+<p>Before pulling down overall exposure, separate a hot color channel from a neutral highlight.</p>
+<h2>Reproduce the measurement</h2>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">original Deftrouter example MP4</a> as <code>Deft-Muse2.mp4</code> in your working directory. The figures below use Python 3.12, OpenCV 5.0.0 and NumPy 2.2.6. Frame numbers start at zero.</p>
+<p>Treat a value of 250 or higher as near the eight-bit ceiling. Run three masks over every pixel, then examine the frame with the largest red-channel share. The third mask asks how much of that area also has both green and blue below 210.</p>
+<pre><code class="language-python">import cv2 as cv
+import numpy as np
+
+cap = cv.VideoCapture(&quot;Deft-Muse2.mp4&quot;)
+assert cap.isOpened() and cap.get(cv.CAP_PROP_FPS) == 24
+
+def frames():
+    for i in range(216):
+        ok, frame = cap.read()
+        assert ok and frame.shape == (1280, 720, 3)
+        yield i, frame
+    assert not cap.read()[0]
+    cap.release()
+
+samples = []
+for i, image in frames():
+    b, g, r = cv.split(image)
+    samples.append([np.mean(r &gt;= 250),
+                    np.mean((r &gt;= 250) &amp; (g &gt;= 250) &amp; (b &gt;= 250)),
+                    np.mean((r &gt;= 250) &amp; (g &lt; 210) &amp; (b &lt; 210))])
+data = np.asarray(samples)
+peak = int(data[:, 0].argmax())
+print(&quot;peak frame&quot;, peak)
+for name, series in zip([&quot;red&quot;, &quot;all channels&quot;, &quot;red with low green and blue&quot;], data.T):
+    print(f&quot;{name} | median {np.median(series):.3%} | at peak {series[peak]:.3%}&quot;)
+</code></pre>
+<pre><code class="language-text">peak frame 68
+red | median 1.721% | at peak 6.643%
+all channels | median 0.011% | at peak 0.000%
+red with low green and blue | median 0.296% | at peak 0.009%
+</code></pre>
+<h2>Read the three masks together</h2>
+<p>Frame 68 occurs in the transition into the macro view. Almost none of its high-red pixels also have both other channels below 210. Inspect bright yellow-orange material and reflections before assuming that deep red packaging is the only issue.</p>
+<p>Near-ceiling samples can still retain useful variation. A rounded value of 0.000% can conceal a few pixels. This test works on decoded display values, so it cannot recover scene exposure or prove what happened upstream. Use a reference still to assess the actual loss of surface detail.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../picture/shop-button-contrast.html">How quickly does the Shop now button become distinct? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/red-channel-ceiling.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

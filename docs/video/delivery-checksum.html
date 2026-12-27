@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to prove a client downloaded the approved MP4 · Deftrouter Field Lab</title><meta name="description" content="Two files named Deft-Muse2.mp4 can have the same duration and byte count while carrying different content. We compared the original Deftrouter review export with a fresh public…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/video/delivery-checksum.html"><meta property="og:title" content="How to prove a client downloaded the approved MP4"><meta property="og:description" content="Two files named Deft-Muse2.mp4 can have the same duration and byte count while carrying different content. We compared the original Deftrouter review export with a fresh public…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/video/delivery-checksum.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to prove a client downloaded the approved MP4", "description": "Two files named Deft-Muse2.mp4 can have the same duration and byte count while carrying different content. We compared the original Deftrouter review export with a fresh public…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/video/delivery-checksum.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/delivery-checksum.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#video">← All guides</a></div>
+<article><div class="label">Media delivery · English</div><h1>How to prove a client downloaded the approved MP4</h1>
+<p>Two files named Deft-Muse2.mp4 can have the same duration and byte count while carrying different content. We compared the original Deftrouter review export with a fresh public download. Both were 7,689,042 bytes and had the SHA-256 digest printed below.</p>
+<p>For a campaign handoff, save a fingerprint of the approved export alongside the review record. Ask the receiving team to run the same check after a file transfer. The final three lines simulate a one-byte change entirely in memory.</p>
+<p><em>Measured 2026-12-27 UTC · Python 3.12.6</em></p>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<pre><code class="language-python">from hashlib import sha256
+from pathlib import Path
+
+media = Path(&quot;Deft-Muse2.mp4&quot;)
+expected = &quot;69f3014e90233bce59a1d3b8e3bb5ff43189020321fccc802af45ef0053e9f16&quot;
+digest = sha256()
+size = 0
+with media.open(&quot;rb&quot;) as source:
+    for chunk in iter(lambda: source.read(65536), b&quot;&quot;):
+        size += len(chunk)
+        digest.update(chunk)
+print(&quot;bytes&quot;, size)
+print(&quot;sha256&quot;, digest.hexdigest())
+assert size == 7_689_042 and digest.hexdigest() == expected
+print(&quot;matches the reference export&quot;)
+# Show why checking only the length misses a same-size edit.
+test = bytearray(media.read_bytes())
+test[-1] ^= 1
+assert len(test) == size and sha256(test).hexdigest() != expected
+print(&quot;same-size edit detected in memory&quot;)
+</code></pre>
+<pre><code class="language-text">bytes 7689042
+sha256 69f3014e90233bce59a1d3b8e3bb5ff43189020321fccc802af45ef0053e9f16
+matches the reference export
+same-size edit detected in memory
+</code></pre>
+<h2>What to do with a mismatch</h2>
+<p>If the byte count differs, check for a partial download or a different export first. If only the digest differs, keep both versions and check whether the delivery service repackaged the MP4 or changed its metadata. A harmless metadata change can also change the digest.</p>
+<p>This check establishes byte identity against a trusted reference. It cannot establish authorship, quality or the right to redistribute an asset. If the public example is updated, the stored digest intentionally stops matching.</p>
+<p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://docs.python.org/3/library/hashlib.html">Python hashlib</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../video/encoding-browser-codecs.html">Which codec string should a web player test for this MP4? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/delivery-checksum.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

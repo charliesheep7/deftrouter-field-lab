@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a 12-panel strip fit into one Seedream canvas? · Deftrouter Field Lab</title><meta name="description" content="Twelve frames at 512 pixels square fit the two tested bounds. Seventeen frames in one row violate the aspect-ratio limit at every cell size.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/image-canvas-test.html"><meta property="og:title" content="Can a 12-panel strip fit into one Seedream canvas?"><meta property="og:description" content="Twelve frames at 512 pixels square fit the two tested bounds. Seventeen frames in one row violate the aspect-ratio limit at every cell size."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/image-canvas-test.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Can a 12-panel strip fit into one Seedream canvas?", "description": "Twelve frames at 512 pixels square fit the two tested bounds. Seventeen frames in one row violate the aspect-ratio limit at every cell size.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/image-canvas-test.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/image-canvas-test.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>Can a 12-panel strip fit into one Seedream canvas?</h1>
+<p>Twelve frames at 512 pixels square fit the two tested bounds. Seventeen frames in one row violate the aspect-ratio limit at every cell size.</p>
+<p>A design studio wants a horizontal proof sheet, with one square frame per beat in a stop-motion brief. The Deftrouter Seedream 5.5 guide gives an exact-size area window from 921,600 to 8,294,400 pixels and an aspect-ratio limit of 16:1. Satisfying the area test alone can still produce a strip that is too wide.</p>
+<p>Calculate a range of candidate square cell sizes. The exercise uses a studio preference for multiples of 32 pixels. This grid is a design constraint chosen for the example.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from math import isqrt
+low, high = 921_600, 8_294_400
+def options(frames):
+    if not 1 &lt;= frames &lt;= 16:
+        return []
+    return [side for side in range(32, isqrt(high // frames) + 1, 32)
+            if side * side * frames &gt;= low]
+
+for frames in (12, 16, 17):
+    cells = options(frames)
+    if not cells:
+        print(frames, 'split the strip')
+        continue
+    side = cells[-1]
+    print(frames, 'cells', cells[0], 'to', side, 'largest canvas', frames*side, 'x', side)
+    assert low &lt;= frames * side**2 &lt;= high
+assert 12 * 512**2 &lt;= high and 512 in options(12)
+assert not options(17)
+</code></pre>
+<pre><code class="language-text">12 cells 288 to 800 largest canvas 9600 x 800
+16 cells 256 to 704 largest canvas 11264 x 704
+17 split the strip
+</code></pre>
+<h2>When to assemble locally</h2>
+<p>Twelve 512-pixel cells give a 6,144 × 512 canvas within these two geometric bounds. For 17 panels a second row can reduce the aspect ratio before you change the cell resolution. Send panel guides to the designer and confirm whether a single composition is genuinely useful.</p>
+<p>A single image call does not guarantee independent, equally sized panels. For strict alignment generate or photograph each cell separately and assemble the proof locally. Check current size support and the exact price for your chosen tier before ordering. This test makes no request.</p>
+<p><strong>Sources</strong> · <a href="https://deftrouter.com/help#seedream-5-5">Deftrouter guide</a> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/input-vs-task.html">Why accepting a video input can mislead an editor →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/image-canvas-test.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

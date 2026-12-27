@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to leave a serverless worker before its timeout · Deftrouter Field Lab</title><meta name="description" content="A hosted function has 28 seconds to run. It needs four seconds to persist a handoff, and the status request has a five-second upper budget. A ten-second sleep after every read could…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/bounded-polling-handoff.html"><meta property="og:title" content="How to leave a serverless worker before its timeout"><meta property="og:description" content="A hosted function has 28 seconds to run. It needs four seconds to persist a handoff, and the status request has a five-second upper budget. A ten-second sleep after every read could…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/bounded-polling-handoff.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to leave a serverless worker before its timeout", "description": "A hosted function has 28 seconds to run. It needs four seconds to persist a handoff, and the status request has a five-second upper budget. A ten-second sleep after every read could…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/bounded-polling-handoff.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/bounded-polling-handoff.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>How to leave a serverless worker before its timeout</h1>
+<p>A hosted function has 28 seconds to run. It needs four seconds to persist a handoff, and the status request has a five-second upper budget. A ten-second sleep after every read could strand the worker mid-request.</p>
+<p>Use the <a href="https://deftrouter.com/help#poll">Deftrouter polling states</a> to decide when to exit. This offline simulation uses synthetic responses and advances a virtual clock. Its handoff retains the existing task and the next eligible read time.</p>
+<pre><code class="language-python">def run(task, responses, lifetime, reserve=4, read_cap=5):
+    now = due = reads = 0
+    observations = iter(responses)
+    while due + read_cap + reserve &lt;= lifetime:
+        now = due
+        elapsed, state = next(observations)
+        assert 0 &lt;= elapsed &lt;= read_cap
+        now += elapsed
+        reads += 1
+        if state in {&quot;completed&quot;, &quot;failed&quot;}:
+            return state, task, reads, None
+        if state not in {&quot;queued&quot;, &quot;in_progress&quot;}:
+            return &quot;review&quot;, task, reads, None
+        due = now + 10
+    return &quot;handoff&quot;, task, reads, due
+
+trace = [(3, &quot;queued&quot;), (4, &quot;in_progress&quot;), (2, &quot;completed&quot;)]
+small = run(&quot;clip-K&quot;, trace, 28)
+large = run(&quot;clip-K&quot;, trace, 45)
+assert small == (&quot;handoff&quot;, &quot;clip-K&quot;, 2, 27)
+assert large == (&quot;completed&quot;, &quot;clip-K&quot;, 3, None)
+assert run(&quot;clip-K&quot;, [], 8)[2] == 0
+print(&quot;28-second worker&quot;, *small)
+print(&quot;45-second worker&quot;, *large)
+</code></pre>
+<pre><code class="language-text">28-second worker handoff clip-K 2 27
+45-second worker completed clip-K 3 None
+</code></pre>
+<p>At second 17, the next read is due at 27. Starting it could consume up to second 32 and leave no persistence time. The shorter worker hands the job off immediately. A local time budget expiring says nothing about the generation’s final state.</p>
+<p>For a real worker, use a monotonic clock within the invocation. Store a UTC timestamp or a delayed queue message at handoff because elapsed seconds from one process have no meaning inside another.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/completion-window-bounds.html">How much of the download window did an outage consume? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/bounded-polling-handoff.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

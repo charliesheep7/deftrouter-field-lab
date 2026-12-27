@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What happens when a preview requests only 1 KiB of a video? · Deftrouter Field Lab</title><meta name="description" content="On the Deftrouter review URL we requested bytes 0 through 1023. Our client received HTTP 200, no Content-Range header and 7,689,042 bytes of body data. That is the full nine-second…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/video/delivery-byte-range.html"><meta property="og:title" content="What happens when a preview requests only 1 KiB of a video?"><meta property="og:description" content="On the Deftrouter review URL we requested bytes 0 through 1023. Our client received HTTP 200, no Content-Range header and 7,689,042 bytes of body data. That is the full nine-second…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/video/delivery-byte-range.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "What happens when a preview requests only 1 KiB of a video?", "description": "On the Deftrouter review URL we requested bytes 0 through 1023. Our client received HTTP 200, no Content-Range header and 7,689,042 bytes of body data. That is the full nine-second…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/video/delivery-byte-range.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/delivery-byte-range.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#video">← All guides</a></div>
+<article><div class="label">Media delivery · English</div><h1>What happens when a preview requests only 1 KiB of a video?</h1>
+<p>On the Deftrouter review URL we requested bytes 0 through 1023. Our client received HTTP 200, no Content-Range header and 7,689,042 bytes of body data. That is the full nine-second MP4 for a probe that asked for 1 KiB.</p>
+<p>A gallery can make this mistake once per card. Use an actual ranged GET and count the body bytes. A header-only request would miss the transfer cost. This test discards the body after download, so it can consume about 7.7 MB on the network.</p>
+<p><em>Measured 2026-12-27 UTC · Python 3.12.6 and curl on macOS</em></p>
+<p>This test contacts the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public sample</a> directly. Run it with a network connection.</p>
+<pre><code class="language-python">import re
+import subprocess
+
+url = &quot;https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4&quot;
+reply = subprocess.check_output([
+    &quot;curl&quot;, &quot;-q&quot;, &quot;-sS&quot;, &quot;--max-time&quot;, &quot;45&quot;, &quot;--range&quot;, &quot;0-1023&quot;,
+    &quot;-D&quot;, &quot;-&quot;, &quot;-o&quot;, &quot;/dev/null&quot;, &quot;-w&quot;, &quot;%{http_code} %{size_download}&quot;, url
+]).decode(&quot;latin-1&quot;)
+status, size = map(int, reply.splitlines()[-1].split())
+field = re.search(r&quot;(?im)^Content-Range:[ \t]*([^\r\n]+)&quot;, reply)
+span = field.group(1).strip() if field else &quot;absent&quot;
+print(&quot;status&quot;, status, &quot;body bytes&quot;, size)
+print(&quot;Content-Range&quot;, span)
+assert status in (200, 206)
+if status == 206:
+    assert size == 1024 and span == &quot;bytes 0-1023/7689042&quot;
+    print(&quot;requested slice returned&quot;)
+else:
+    assert size == 7_689_042
+    print(f&quot;full response = {size / 1024:.1f} times requested size&quot;)
+</code></pre>
+<pre><code class="language-text">status 200 body bytes 7689042
+Content-Range absent
+full response = 7508.8 times requested size
+</code></pre>
+<h2>How to check a delivery fix</h2>
+<p>For this exact version of the sample, a successful partial response should report HTTP 206, a 1,024-byte body and the range bytes 0-1023/7689042. The script accepts that outcome too. A full response to an optional range request is valid HTTP behavior, but it changes the cost of probing dozens of clips.</p>
+<p>This is a dated observation from one network path. Repeat it on the actual delivery hostname after cache or server changes. A browser may cancel or reuse a response, so use its network panel to measure bytes transferred by the real gallery before estimating savings.</p>
+<p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Range_requests">MDN on HTTP range requests</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../video/delivery-checksum.html">How to prove a client downloaded the approved MP4 →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/delivery-byte-range.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

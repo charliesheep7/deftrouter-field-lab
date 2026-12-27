@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why a seven-row video price widget misses ten models · Deftrouter Field Lab</title><meta name="description" content="The public rate map contains 17 video models and 46 prices. Seven sample totals illustrate a subset of that catalog.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/quote-join.html"><meta property="og:title" content="Why a seven-row video price widget misses ten models"><meta property="og:description" content="The public rate map contains 17 video models and 46 prices. Seven sample totals illustrate a subset of that catalog."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/quote-join.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Why a seven-row video price widget misses ten models", "description": "The public rate map contains 17 video models and 46 prices. Seven sample totals illustrate a subset of that catalog.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/quote-join.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/quote-join.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>Why a seven-row video price widget misses ten models</h1>
+<p>The public rate map contains 17 video models and 46 prices. Seven sample totals illustrate a subset of that catalog.</p>
+<p>Deftrouter’s public price response contains a short list of example videos and a larger tier map. Building a catalog from the examples alone drops valid public IDs. A buyer comparing model coverage would see an incomplete picture.</p>
+<p>The extract lists every public video ID in the tier map and every example ID from the same response. For each full entry the tuple counts generation tiers and tiers with a separate reference rate. Count each rate once, even if it also appears in a model’s example.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">examples = ['seedance-1-0-pro-fast',
+ 'seedance-2.0-mini',
+ 'muse-video-2',
+ 'magi-2',
+ 'seedance-2.0',
+ 'seedance-2.0-fast',
+ 'seedance-2.5']
+# public ID -&gt; generation tiers, reference tiers
+full = {'alibaba-happywan-prime': (2, 0),
+ 'google-gemini-omni-1.2-flash': (2, 0),
+ 'google-veo-3.1-lite': (2, 0),
+ 'happywan-video': (3, 0),
+ 'kling-2.6': (1, 0),
+ 'kling-4.5-preview': (2, 0),
+ 'kling-o1': (1, 0),
+ 'magi-2': (1, 0),
+ 'muse-video-2': (1, 0),
+ 'pixverse-7': (2, 0),
+ 'seedance-1-0-pro-fast': (1, 0),
+ 'seedance-2.0': (4, 4),
+ 'seedance-2.0-fast': (2, 2),
+ 'seedance-2.0-mini': (2, 2),
+ 'seedance-2.5': (4, 4),
+ 'wan-3.0': (2, 0),
+ 'wan-3.0-prime': (2, 0)}
+assert len(set(examples)) == len(examples)
+assert set(examples).issubset(full)
+counts = [sum(column) for column in zip(*full.values())]
+print('Example models', len(examples))
+print('Tier map models', len(full))
+print('Models missing from the widget', len(set(full)-set(examples)))
+print('Generation and reference prices', counts)
+assert counts == [34, 12]
+</code></pre>
+<pre><code class="language-text">Example models 7
+Tier map models 17
+Models missing from the widget 10
+Generation and reference prices [34, 12]
+</code></pre>
+<h2>Three views for three audiences</h2>
+<p>For a catalog, enumerate the <code>video_pricing</code> map and join supported fields from the capability record using public IDs. Use the <code>videos</code> array to illustrate sample durations. Display the date on stored examples. Check for missing prices and pauses when refreshing the list.</p>
+<p>Public discovery describes a broader market than one customer’s permissions. Verify access through the authenticated model list when building a selector for a particular key, and request a fresh quote for its selected combination.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://api.deftrouter.com/v1/videos/models">Deftrouter video capabilities</a> · <a href="https://deftrouter.com/help#first-request">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/rate-precision.html">Can an example total recover the original video rate? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/quote-join.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

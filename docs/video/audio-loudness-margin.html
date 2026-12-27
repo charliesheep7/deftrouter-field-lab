@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a simple gain change meet this ad’s loudness brief? · Deftrouter Field Lab</title><meta name="description" content="The measured Deftrouter soundtrack is −20.3 LUFS integrated with a true peak of −0.5 dBTP. Suppose a client requests −16 LUFS and a −1 dBTP ceiling. A plain 4.3 dB increase would put…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/video/audio-loudness-margin.html"><meta property="og:title" content="Can a simple gain change meet this ad’s loudness brief?"><meta property="og:description" content="The measured Deftrouter soundtrack is −20.3 LUFS integrated with a true peak of −0.5 dBTP. Suppose a client requests −16 LUFS and a −1 dBTP ceiling. A plain 4.3 dB increase would put…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/video/audio-loudness-margin.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Can a simple gain change meet this ad’s loudness brief?", "description": "The measured Deftrouter soundtrack is −20.3 LUFS integrated with a true peak of −0.5 dBTP. Suppose a client requests −16 LUFS and a −1 dBTP ceiling. A plain 4.3 dB increase would put…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/video/audio-loudness-margin.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/audio-loudness-margin.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#video">← All guides</a></div>
+<article><div class="label">Media delivery · English</div><h1>Can a simple gain change meet this ad’s loudness brief?</h1>
+<p>The measured Deftrouter soundtrack is −20.3 LUFS integrated with a true peak of −0.5 dBTP. Suppose a client requests −16 LUFS and a −1 dBTP ceiling. A plain 4.3 dB increase would put the projected peak at +3.8 dBTP, or 4.8 dB over the ceiling.</p>
+<p>Use the FFmpeg EBU R128 meter with true-peak estimation enabled. Integrated loudness measures the whole programme. The highest reconstructed peak constrains the gain available before exceeding the client’s ceiling. The script measures the file without creating a new mix.</p>
+<p><em>Measured 2026-12-27 UTC · Python 3.12.6 and FFmpeg 9.0.2 with true-peak support</em></p>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<pre><code class="language-python">import re, subprocess
+
+p = subprocess.run([
+    &quot;ffmpeg&quot;, &quot;-hide_banner&quot;, &quot;-nostats&quot;, &quot;-i&quot;, &quot;Deft-Muse2.mp4&quot;,
+    &quot;-map&quot;, &quot;0:a:0&quot;, &quot;-af&quot;, &quot;ebur128=peak=true:framelog=verbose&quot;,
+    &quot;-f&quot;, &quot;null&quot;, &quot;-&quot;
+], check=True, capture_output=True, text=True)
+report = p.stderr.rsplit(&quot;Summary:&quot;, 1)[-1]
+lufs = float(re.search(r&quot;I:\s+([-\d.]+) LUFS&quot;, report).group(1))
+peak = float(re.search(r&quot;Peak:\s+([-\d.]+) dB&quot;, report).group(1))
+goal, ceiling = -16.0, -1.0
+gain = goal - lufs
+safe = ceiling - peak
+print(f&quot;integrated {lufs:.1f} LUFS | true peak {peak:.1f} dBTP&quot;)
+print(f&quot;proposed gain {gain:+.1f} dB | projected true peak {peak+gain:+.1f} dBTP&quot;)
+print(f&quot;gain at peak ceiling {safe:+.1f} dB&quot;)
+print(f&quot;gap {gain-safe:.1f} dB&quot;)
+assert gain &gt; safe
+</code></pre>
+<pre><code class="language-text">integrated -20.3 LUFS | true peak -0.5 dBTP
+proposed gain +4.3 dB | projected true peak +3.8 dBTP
+gain at peak ceiling -0.5 dB
+gap 4.8 dB
+</code></pre>
+<h2>When to send a mix back</h2>
+<p>At this peak ceiling the largest constant gain change would actually be a 0.5 dB reduction. Ask for a mix with lower peaks relative to its integrated loudness, or discuss the loudness brief. Recheck the finished encoded file for both values.</p>
+<p>The two requested levels are illustrative, with no implied platform standard. The gain calculation is a first-order projection from rounded meter readings. Processing, gating and re-encoding can change the outcome. This test makes no judgment about whether the ad sounds good.</p>
+<p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://ffmpeg.org/ffmpeg-filters.html#ebur128-1">FFmpeg EBU R128 scanner</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../video/audio-mono-check.html">Which second of a stereo ad deserves a mono listening test? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/audio-loudness-margin.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

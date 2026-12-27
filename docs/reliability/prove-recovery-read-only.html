@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prove that a retry path cannot start another generation · Deftrouter Field Lab</title><meta name="description" content="A customer support command is supposed to fetch an existing clip. Someone adds a convenience fallback that creates a new video after three timeouts. A normal happy-path test would…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/prove-recovery-read-only.html"><meta property="og:title" content="Prove that a retry path cannot start another generation"><meta property="og:description" content="A customer support command is supposed to fetch an existing clip. Someone adds a convenience fallback that creates a new video after three timeouts. A normal happy-path test would…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/prove-recovery-read-only.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Prove that a retry path cannot start another generation", "description": "A customer support command is supposed to fetch an existing clip. Someone adds a convenience fallback that creates a new video after three timeouts. A normal happy-path test would…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/prove-recovery-read-only.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/prove-recovery-read-only.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Prove that a retry path cannot start another generation</h1>
+<p>A customer support command is supposed to fetch an existing clip. Someone adds a convenience fallback that creates a new video after three timeouts. A normal happy-path test would never exercise it.</p>
+<p>Give the recovery code a narrow transport interface and test its entire request trace. The <a href="https://deftrouter.com/help#poll">Deftrouter status route</a> and <a href="https://deftrouter.com/help#download">content route</a> are the only destinations in this offline exercise. A synthetic task label keeps the example inert.</p>
+<pre><code class="language-python">def transport(task, events):
+    path = &quot;/v1/videos/&quot; + task
+    allowed = {(&quot;GET&quot;, path), (&quot;HEAD&quot;, path + &quot;/content&quot;),
+               (&quot;GET&quot;, path + &quot;/content&quot;)}
+    trace = []
+    def send(method, url):
+        if (method, url) not in allowed:
+            raise ValueError(&quot;outside recovery scope&quot;)
+        trace.append((method, url))
+        return next(events)
+    return send, trace
+
+def step(read, task):
+    path = &quot;/v1/videos/&quot; + task
+    state = read(&quot;GET&quot;, path)
+    if state == &quot;completed&quot;:
+        return read(&quot;GET&quot;, path + &quot;/content&quot;)
+    if state in {&quot;queued&quot;, &quot;in_progress&quot;, &quot;temporary_read_error&quot;}:
+        return &quot;schedule later&quot;
+    return &quot;investigate&quot;
+
+states = iter([&quot;temporary_read_error&quot;] * 3 + [&quot;completed&quot;, &quot;file&quot;])
+read, trace = transport(&quot;demo&quot;, states)
+results = [step(read, &quot;demo&quot;) for _ in range(4)]
+assert results == [&quot;schedule later&quot;] * 3 + [&quot;file&quot;]
+assert len(trace) == 5
+for request in [(&quot;POST&quot;, &quot;/v1/videos&quot;), (&quot;GET&quot;, &quot;/v1/videos/other&quot;)]:
+    try:
+        read(*request)
+    except ValueError:
+        continue
+    raise AssertionError(&quot;unexpected transport access&quot;)
+print(len(trace), &quot;authorized reads&quot;)
+print(&quot;final result&quot;, results[-1])
+</code></pre>
+<pre><code class="language-text">5 authorized reads
+final result file
+</code></pre>
+<p>Each step represents a separate scheduled invocation. A production scheduler must apply the polling interval and any longer server-directed wait. The fake responses model decisions, and the final string stands in for MP4 bytes.</p>
+<p>The transport only protects calls routed through it. Remove the full generation client from the recovery process and test that a changed task label also fails before any network access.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/queue-time-vs-reference-lifetime.html">Will both reference frames still exist when the render starts? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/prove-recovery-read-only.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

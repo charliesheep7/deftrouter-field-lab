@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much of the download window did an outage consume? · Deftrouter Field Lab</title><meta name="description" content="The last successful status check showed a pending task at 09:02 UTC. After an outage, the next successful check reported completion at 09:47. Starting a fresh one-hour countdown at…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/completion-window-bounds.html"><meta property="og:title" content="How much of the download window did an outage consume?"><meta property="og:description" content="The last successful status check showed a pending task at 09:02 UTC. After an outage, the next successful check reported completion at 09:47. Starting a fresh one-hour countdown at…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/completion-window-bounds.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How much of the download window did an outage consume?", "description": "The last successful status check showed a pending task at 09:02 UTC. After an outage, the next successful check reported completion at 09:47. Starting a fresh one-hour countdown at…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/completion-window-bounds.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/completion-window-bounds.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>How much of the download window did an outage consume?</h1>
+<p>The last successful status check showed a pending task at 09:02 UTC. After an outage, the next successful check reported completion at 09:47. Starting a fresh one-hour countdown at 09:47 could leave the editor too late.</p>
+<p><a href="https://deftrouter.com/help#download">Deftrouter’s download guide</a> ties the one-hour window to completion. With only polling observations, bound the finish time. This offline example uses synthetic observations, assumes a consistent task timeline and uses integer minutes after 09:00 UTC.</p>
+<pre><code class="language-python">def window(last_pending, first_done, now, margin):
+    if last_pending is None:
+        return &quot;unknown&quot;, None
+    if not 0 &lt;= last_pending &lt;= first_done &lt;= now or margin &lt; 0:
+        raise ValueError(&quot;invalid observation order&quot;)
+    early = last_pending + 60
+    late = first_done + 60
+    safe = early - now - margin
+    if now &gt;= late:
+        return &quot;check saved history&quot;, 0
+    if safe &lt;= 0:
+        return &quot;attempt promptly, window uncertain&quot;, 0
+    return &quot;conservative minutes&quot;, safe
+
+results = [window(2, 47, t, 3) for t in [47, 65, 108]]
+assert results[0] == (&quot;conservative minutes&quot;, 12)
+assert results[1][0].endswith(&quot;uncertain&quot;)
+assert results[2] == (&quot;check saved history&quot;, 0)
+assert window(None, 47, 47, 0)[0] == &quot;unknown&quot;
+for minute, result in zip([47, 65, 108], results):
+    print(minute, *result)
+</code></pre>
+<pre><code class="language-text">47 conservative minutes 12
+65 attempt promptly, window uncertain 0
+108 check saved history 0
+</code></pre>
+<p>At 09:47, the conservative deadline is 10:02. Reserving three minutes leaves 12 minutes for transfer. At 10:05, only the optimistic estimate still fits. An unknown window also calls for immediate attention.</p>
+<p>Use a trustworthy completion timestamp when available. If the normal window has closed, check whether History holds an unexpired saved copy. Always save a durable local copy promptly when permitted.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/credential-rotation-handoff.html">Keep old video jobs reachable during a planned key rotation →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/completion-window-bounds.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

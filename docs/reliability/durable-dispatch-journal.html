@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What should survive a crash between sending a render and saving its ID? · Deftrouter Field Lab</title><meta name="description" content="The dangerous window in an asynchronous video client starts after the first paid request may have left the machine. A restart needs evidence even when there is no task ID yet. This…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/durable-dispatch-journal.html"><meta property="og:title" content="What should survive a crash between sending a render and saving its ID?"><meta property="og:description" content="The dangerous window in an asynchronous video client starts after the first paid request may have left the machine. A restart needs evidence even when there is no task ID yet. This…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/durable-dispatch-journal.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "What should survive a crash between sending a render and saving its ID?", "description": "The dangerous window in an asynchronous video client starts after the first paid request may have left the machine. A restart needs evidence even when there is no task ID yet. This…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/durable-dispatch-journal.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/durable-dispatch-journal.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>What should survive a crash between sending a render and saving its ID?</h1>
+<p>The dangerous window in an asynchronous video client starts after the first paid request may have left the machine. A restart needs evidence even when there is no task ID yet. This model commits a local intent before crossing that boundary and records the remote ID in a separate transaction.</p>
+<p><a href="https://deftrouter.com/help#create-video">Deftrouter’s video submission instructions</a> distinguish the request’s idempotency key from the returned video ID. Here <code>ticket</code> stands in for the first value in a synthetic offline example. A temporary SQLite database simulates restarts without making network calls.</p>
+<pre><code class="language-python">import sqlite3
+from tempfile import TemporaryDirectory
+from pathlib import Path
+
+def checkpoint(path, statement, args=()):
+    db = sqlite3.connect(path)
+    try:
+        with db:
+            db.execute(statement, args)
+    finally:
+        db.close()
+
+def on_restart(path):
+    db = sqlite3.connect(path)
+    try:
+        row = db.execute(&quot;SELECT task FROM intents WHERE ticket=?&quot;, (&quot;toy-7&quot;,)).fetchone()
+    finally:
+        db.close()
+    if row is None:
+        return &quot;no local evidence&quot;
+    return &quot;check Task Logs&quot; if row[0] is None else &quot;resume status reads&quot;
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / &quot;journal.db&quot;
+    checkpoint(path, &quot;CREATE TABLE intents(ticket TEXT PRIMARY KEY, task TEXT)&quot;)
+    states = [on_restart(path)]
+    checkpoint(path, &quot;INSERT INTO intents VALUES (?, NULL)&quot;, (&quot;toy-7&quot;,))
+    states.append(on_restart(path))
+    # The simulated server reply arrives after the local intent is durable.
+    checkpoint(path, &quot;UPDATE intents SET task=? WHERE ticket=?&quot;, (&quot;clip-9&quot;, &quot;toy-7&quot;))
+    states.append(on_restart(path))
+
+assert states == [&quot;no local evidence&quot;, &quot;check Task Logs&quot;, &quot;resume status reads&quot;]
+print(&quot; → &quot;.join(states))
+</code></pre>
+<pre><code class="language-text">no local evidence → check Task Logs → resume status reads
+</code></pre>
+<p>Try stopping after the insert. Both a crash immediately before sending and a lost response after acceptance leave the same local record. That ambiguity is why restart logic must consult task history.</p>
+<p>A real journal belongs on durable, access-controlled storage. Keep the exact submitted bytes and an immutable reference to the original credential in protected storage. Never place a raw API key in a support attachment.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/extension-dependency-graph.html">Which Muse 2 extensions are ready after an overnight restart? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/durable-dispatch-journal.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

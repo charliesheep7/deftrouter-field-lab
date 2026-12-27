@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep a late poll from reopening a completed video · Deftrouter Field Lab</title><meta name="description" content="A browser tab and a worker read the same task. One response spends several seconds in a queue. The completed result arrives first, then an earlier in-progress update lands. A…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/out-of-order-video-polls.html"><meta property="og:title" content="Keep a late poll from reopening a completed video"><meta property="og:description" content="A browser tab and a worker read the same task. One response spends several seconds in a queue. The completed result arrives first, then an earlier in-progress update lands. A…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/out-of-order-video-polls.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Keep a late poll from reopening a completed video", "description": "A browser tab and a worker read the same task. One response spends several seconds in a queue. The completed result arrives first, then an earlier in-progress update lands. A…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/out-of-order-video-polls.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/out-of-order-video-polls.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Keep a late poll from reopening a completed video</h1>
+<p>A browser tab and a worker read the same task. One response spends several seconds in a queue. The completed result arrives first, then an earlier in-progress update lands. A last-write-wins dashboard can hide the download button.</p>
+<p>Deftrouter’s <a href="https://deftrouter.com/help#poll">video polling guide</a> defines the states used below. The reducer treats conflicting terminal reports as an incident requiring a fresh check. The offline trace is synthetic and deliberately includes that fault.</p>
+<pre><code class="language-python">active = {&quot;queued&quot;: 0, &quot;in_progress&quot;: 1}
+terminal = {&quot;completed&quot;, &quot;failed&quot;}
+
+def absorb(current, incoming):
+    if incoming not in terminal and incoming not in active:
+        return current, &quot;inspect unfamiliar state&quot;
+    if current in terminal:
+        if incoming in terminal and incoming != current:
+            return current, &quot;conflict&quot;
+        return current, &quot;already settled&quot;
+    if current in active and incoming in active and active[incoming] &lt; active[current]:
+        return current, &quot;ignore regression&quot;
+    return incoming, &quot;accept&quot;
+
+trace = [&quot;queued&quot;, &quot;in_progress&quot;, &quot;queued&quot;, &quot;completed&quot;, &quot;in_progress&quot;, &quot;failed&quot;]
+state = None
+review = False
+for item in trace:
+    state, decision = absorb(state, item)
+    review |= decision in {&quot;conflict&quot;, &quot;inspect unfamiliar state&quot;}
+    print(item, &quot;→&quot;, state, &quot;/&quot;, decision)
+
+assert state == &quot;completed&quot; and review
+assert absorb(&quot;failed&quot;, &quot;queued&quot;) == (&quot;failed&quot;, &quot;already settled&quot;)
+assert absorb(None, &quot;paused&quot;) == (None, &quot;inspect unfamiliar state&quot;)
+</code></pre>
+<pre><code class="language-text">queued → queued / accept
+in_progress → in_progress / accept
+queued → in_progress / ignore regression
+completed → completed / accept
+in_progress → completed / already settled
+failed → completed / conflict
+</code></pre>
+<p>Use a separate reducer for each task ID. Persist the review flag across restarts and block automated downstream delivery when it is set. The saved state records the last accepted observation, even if a new report makes it uncertain.</p>
+<p>Treat the progression rule as a local display policy. A new authoritative status read or a support investigation must resolve an actual conflict. A poll’s arrival order cannot do that.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/paid-retry-evidence.html">Can a batch worker resubmit a timed-out generation? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/out-of-order-video-polls.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three clips are ready and the archive worker has one transfer slot · Deftrouter Field Lab</title><meta name="description" content="The smallest video arrived first. A larger file will lose its direct download window sooner. A simple FIFO worker may spend its first few minutes on the wrong clip.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/order-downloads-by-slack.html"><meta property="og:title" content="Three clips are ready and the archive worker has one transfer slot"><meta property="og:description" content="The smallest video arrived first. A larger file will lose its direct download window sooner. A simple FIFO worker may spend its first few minutes on the wrong clip."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/order-downloads-by-slack.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Three clips are ready and the archive worker has one transfer slot", "description": "The smallest video arrived first. A larger file will lose its direct download window sooner. A simple FIFO worker may spend its first few minutes on the wrong clip.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/order-downloads-by-slack.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/order-downloads-by-slack.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Three clips are ready and the archive worker has one transfer slot</h1>
+<p>The smallest video arrived first. A larger file will lose its direct download window sooner. A simple FIFO worker may spend its first few minutes on the wrong clip.</p>
+<p><a href="https://deftrouter.com/help#download">Deftrouter’s download window</a> makes completion times operationally useful. This offline planner assumes all three tasks are already completed, their remaining windows are known and the worker serves one transfer at a time. File sizes and throughput are synthetic.</p>
+<pre><code class="language-python">from math import ceil
+
+# Local label, remaining MiB, seconds until conservative deadline.
+clips = [(&quot;thumbnail-test&quot;, 32, 130), (&quot;final&quot;, 240, 65), (&quot;localized&quot;, 128, 110)]
+
+def schedule(rows, rate):
+    elapsed = 0
+    result = []
+    for name, size, deadline in rows:
+        elapsed += 2 + ceil(size / rate)
+        result.append((name, elapsed, deadline - elapsed))
+    return result
+
+ordered = sorted(clips, key=lambda row: row[2])
+fifo = schedule(clips, 4)
+urgent = schedule(ordered, 4)
+assert fifo[1][2] == -7
+assert all(slack &gt; 0 for _, _, slack in urgent)
+minimum = next(rate for rate in range(1, 101)
+               if min(row[2] for row in schedule(ordered, rate)) &gt; 0)
+assert minimum == 4
+for name, finish, spare in urgent:
+    print(name, &quot;finish&quot;, finish, &quot;spare&quot;, spare)
+print(&quot;minimum whole MiB/s&quot;, minimum)
+</code></pre>
+<pre><code class="language-text">final finish 62 spare 3
+localized finish 96 spare 14
+thumbnail-test finish 106 spare 24
+minimum whole MiB/s 4
+</code></pre>
+<p>The first clip in the revised plan still has just three seconds to spare. At four MiB per second, even a small dip in throughput could consume that margin. Reserve extra time for retries before trusting a schedule.</p>
+<p>Earliest deadline first works well for this fixed queue. Recompute after each completion or arrival. If even the revised schedule misses a deadline, flag the specific clip for immediate attention and check whether an unexpired saved copy exists.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/out-of-order-video-polls.html">Keep a late poll from reopening a completed video →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/order-downloads-by-slack.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

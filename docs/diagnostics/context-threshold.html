@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cost of one extra input token at a long-context boundary · Deftrouter Field Lab</title><meta name="description" content="Moving from 272,000 to 272,001 input tokens adds about USD 1.99 to this specific uncached example because both token rates change.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/context-threshold.html"><meta property="og:title" content="The cost of one extra input token at a long-context boundary"><meta property="og:description" content="Moving from 272,000 to 272,001 input tokens adds about USD 1.99 to this specific uncached example because both token rates change."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/context-threshold.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "The cost of one extra input token at a long-context boundary", "description": "Moving from 272,000 to 272,001 input tokens adds about USD 1.99 to this specific uncached example because both token rates change.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/context-threshold.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/context-threshold.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>The cost of one extra input token at a long-context boundary</h1>
+<p>Moving from 272,000 to 272,001 input tokens adds about USD 1.99 to this specific uncached example because both token rates change.</p>
+<p>Suppose two uncached GPT-6.3 Astra requests each produce 1,600 output tokens. One has exactly 272,000 input tokens. The other has one more. A marginal pricing calculator might put only that extra token into the upper band.</p>
+<p>The public Deftrouter guide applies long-context rates to the entire request above the input threshold. The following calculation treats input and output as separately metered, then compares both sides of the boundary in USD. All token counts are hypothetical.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from decimal import Decimal as D
+threshold = 272000
+normal = D('7.2'), D('36')
+long = D('14.4'), D('54')
+def estimate(inputs, outputs):
+    incoming, outgoing = long if inputs &gt; threshold else normal
+    return (inputs*incoming + outputs*outgoing) / 1_000_000
+
+before, after = [estimate(n, 1600) for n in (threshold, threshold + 1)]
+print('At threshold', before, 'USD')
+print('One token over', after, 'USD')
+print('Step', after - before, 'USD')
+assert estimate(threshold, 0) == threshold * normal[0] / 1_000_000
+assert after - before &gt; 1
+</code></pre>
+<pre><code class="language-text">At threshold 2.016 USD
+One token over 4.0032144 USD
+Step 1.9872144 USD
+</code></pre>
+<h2>When a one-number forecast is fragile</h2>
+<p>Log an estimate range when client and service token counts might straddle the threshold. Preserve required context and let the requester decide whether to split the task, adjust the brief or fund the larger estimate. A high output count alone does not select this band in the example.</p>
+<p>This assumes uncached input, a fixed output length and no additional usage categories. Check the active price feed and model availability. Reconcile actual token categories against the completed request before using the estimate for reporting.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://deftrouter.com/help#gpt-6.3-astra/pricing">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/creative-change-graph.html">Thirty-six ad exports from eight products. Which edits actually need generation? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/context-threshold.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

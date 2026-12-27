@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A toggle, a default and an audio upload answer three different questions · Deftrouter Field Lab</title><meta name="description" content="PixVerse 7 lists an audio reference but no audio toggle. Both Muse 2 and Seedance 2.5 list a toggle, with opposite output defaults.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/audio-tristate.html"><meta property="og:title" content="A toggle, a default and an audio upload answer three different questions"><meta property="og:description" content="PixVerse 7 lists an audio reference but no audio toggle. Both Muse 2 and Seedance 2.5 list a toggle, with opposite output defaults."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/audio-tristate.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "A toggle, a default and an audio upload answer three different questions", "description": "PixVerse 7 lists an audio reference but no audio toggle. Both Muse 2 and Seedance 2.5 list a toggle, with opposite output defaults.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/audio-tristate.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/audio-tristate.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>A toggle, a default and an audio upload answer three different questions</h1>
+<p>PixVerse 7 lists an audio reference but no audio toggle. Both Muse 2 and Seedance 2.5 list a toggle, with opposite output defaults.</p>
+<p>A museum kiosk has to play silently. A campaign team also wants to upload an approved sound cue as a reference. A single “supports audio” badge cannot safely express both requirements.</p>
+<p>Sample six Deftrouter video records. Preserve the explicit <code>audio_toggle</code> result, the <code>audio_default</code> if supplied and the membership of <code>audio_url</code> in the reference list. Preserve missing booleans as None. An absent default should lead the producer to check the contract before they rely on it.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python"># model -&gt; (toggle advertised, default audio, audio input listed)
+records = {'muse-video-2': (True, True, True),
+ 'seedance-2.5': (True, False, True),
+ 'happywan-video': (True, True, True),
+ 'pixverse-7': (False, None, True),
+ 'kling-2.6': (None, None, False),
+ 'wan-3.0': (True, None, True)}
+def advise(toggle, default, accepts):
+    silence = 'request false' if toggle is True else 'check output policy'
+    cue = 'cue field listed' if accepts else 'no cue field listed'
+    return silence, cue, {True:'on', False:'off', None:'unspecified'}[default]
+for name, flags in records.items():
+    print(name, ' | '.join(advise(*flags)))
+assert advise(*records['wan-3.0'])[2] == 'unspecified'
+assert advise(*records['pixverse-7'])[:2] == ('check output policy', 'cue field listed')
+</code></pre>
+<pre><code class="language-text">muse-video-2 request false | cue field listed | on
+seedance-2.5 request false | cue field listed | off
+happywan-video request false | cue field listed | on
+pixverse-7 check output policy | cue field listed | unspecified
+kling-2.6 check output policy | no cue field listed | unspecified
+wan-3.0 request false | cue field listed | unspecified
+</code></pre>
+<h2>Delivering a silent master</h2>
+<p>Check the task-specific combinations before setting <code>generate_audio</code>. A model that accepts a sound file can still restrict how it is used. A model without a toggle may produce silent output, fixed audio, or another documented behavior.</p>
+<p>For the kiosk master, verify the exported file’s streams locally and remove any audio track during finishing if the venue requires it. For the ad, keep the approved sound file on a separate timeline. Confirm the price for the exact media combination before authorizing generation.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/videos/models">Deftrouter video capabilities</a> · <a href="https://deftrouter.com/help#happywan-video">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/cache-reuse.html">How many successful prefix reads repay a cache write? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/audio-tristate.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

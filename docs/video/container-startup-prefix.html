@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How far into an MP4 is the first complete video packet? · Deftrouter Field Lab</title><meta name="description" content="The first 66,007 bytes of the Deftrouter product-ad sample include the movie metadata and the entire first video keyframe packet. That is 0.86% of the file. A 64 KiB read ends 471…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/video/container-startup-prefix.html"><meta property="og:title" content="How far into an MP4 is the first complete video packet?"><meta property="og:description" content="The first 66,007 bytes of the Deftrouter product-ad sample include the movie metadata and the entire first video keyframe packet. That is 0.86% of the file. A 64 KiB read ends 471…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/video/container-startup-prefix.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How far into an MP4 is the first complete video packet?", "description": "The first 66,007 bytes of the Deftrouter product-ad sample include the movie metadata and the entire first video keyframe packet. That is 0.86% of the file. A 64 KiB read ends 471…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/video/container-startup-prefix.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/container-startup-prefix.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#video">← All guides</a></div>
+<article><div class="label">Media delivery · English</div><h1>How far into an MP4 is the first complete video packet?</h1>
+<p>The first 66,007 bytes of the Deftrouter product-ad sample include the movie metadata and the entire first video keyframe packet. That is 0.86% of the file. A 64 KiB read ends 471 bytes too early.</p>
+<p>If a preview feels slow, inspect the file layout before repackaging the video. The MP4 movie box holds track information. In this example it ends before the media data box begins. We also use ffprobe to find where the first video packet actually ends because some audio data comes first.</p>
+<p><em>Measured 2026-12-27 UTC · Python 3.12.6 and ffprobe 9.0.2</em></p>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<pre><code class="language-python">from pathlib import Path
+import struct, subprocess, json
+
+f = Path(&quot;Deft-Muse2.mp4&quot;)
+eof = f.stat().st_size
+boxes = {}
+with f.open(&quot;rb&quot;) as src:
+    while src.tell() &lt; eof:
+        offset = src.tell()
+        size, tag = struct.unpack(&quot;&gt;I4s&quot;, src.read(8))
+        if size == 1:
+            size = int.from_bytes(src.read(8), &quot;big&quot;)
+        elif size == 0:
+            size = eof - offset
+        assert src.tell() &lt;= offset + size &lt;= eof
+        boxes[tag] = (offset, offset + size)
+        print(tag.decode(), &quot;offset&quot;, offset, &quot;bytes&quot;, size)
+        src.seek(offset + size)
+assert boxes[b&quot;moov&quot;][1] &lt;= boxes[b&quot;mdat&quot;][0]
+packets = json.loads(subprocess.check_output([
+    &quot;ffprobe&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-of&quot;, &quot;json&quot;, &quot;-show_entries&quot;,
+    &quot;packet=codec_type,flags,pos,size&quot;, str(f)
+]))[&quot;packets&quot;]
+first = next(p for p in packets if p[&quot;codec_type&quot;] == &quot;video&quot;)
+assert &quot;K&quot; in first[&quot;flags&quot;]
+end = int(first[&quot;pos&quot;]) + int(first[&quot;size&quot;])
+print(&quot;prefix through first video packet&quot;, end, &quot;bytes&quot;)
+print(f&quot;{100 * end / eof:.2f}% of file&quot;)
+</code></pre>
+<pre><code class="language-text">ftyp offset 0 bytes 28
+moov offset 28 bytes 3989
+mdat offset 4017 bytes 7685025
+prefix through first video packet 66007 bytes
+0.86% of file
+</code></pre>
+<h2>Planning an initial read</h2>
+<p>A client that can read arbitrary prefixes could try a 96 KiB window for this specific export. That leaves room beyond the first packet. A second asset can put that packet somewhere else, so derive the window from a representative set before adopting a fixed size.</p>
+<p>The calculation assumes this ordinary MP4 with one movie box and one media data box. It establishes availability of encoded bytes. Player buffering, decoder startup and HTTP range behavior still determine when a frame appears.</p>
+<p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://ffmpeg.org/ffmpeg-formats.html#mov_002c-mp4_002c-ismv">FFmpeg on MP4 layout and faststart</a> · <a href="https://ffmpeg.org/ffprobe.html">ffprobe packet fields</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../video/delivery-byte-range.html">What happens when a preview requests only 1 KiB of a video? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/container-startup-prefix.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

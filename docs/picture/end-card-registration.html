@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The last 54 frames hold the offer. Has the can stopped moving? · Deftrouter Field Lab</title><meta name="description" content="Deftrouter’s sample notes describe a button at full opacity for the last 54 frames. An editor adding a label callout might assume that the product is already stationary. In those…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/picture/end-card-registration.html"><meta property="og:title" content="The last 54 frames hold the offer. Has the can stopped moving?"><meta property="og:description" content="Deftrouter’s sample notes describe a button at full opacity for the last 54 frames. An editor adding a label callout might assume that the product is already stationary. In those…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/picture/end-card-registration.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "The last 54 frames hold the offer. Has the can stopped moving?", "description": "Deftrouter’s sample notes describe a button at full opacity for the last 54 frames. An editor adding a label callout might assume that the product is already stationary. In those…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/picture/end-card-registration.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/end-card-registration.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#picture">← All guides</a></div>
+<article><div class="label">Visual QA · English</div><h1>The last 54 frames hold the offer. Has the can stopped moving?</h1>
+<p><a href="https://deftrouter.com/tools/product-photo-video-ad#sample-evidence">Deftrouter’s sample notes</a> describe a button at full opacity for the last 54 frames. An editor adding a label callout might assume that the product is already stationary. In those frames, a patch around the can’s printed label shifts <strong>19 pixels horizontally</strong> relative to its initial position.</p>
+<p>This check tracks a patch on the package independently of the text above it.</p>
+<h2>Reproduce the measurement</h2>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">original Deftrouter example MP4</a> as <code>Deft-Muse2.mp4</code> in your working directory. The figures below use Python 3.12, OpenCV 5.0.0 and NumPy 2.2.6. Frame numbers start at zero.</p>
+<p>Use frame 162 as the template. Search for the same patch in the following frames within a 40-pixel margin on all sides. Record the best integer offset using normalized cross-correlation. The search window excludes the call-to-action overlay.</p>
+<p>The final check asks whether the last second has a smaller displacement range than the full 2.25-second interval.</p>
+<pre><code class="language-python">import cv2 as cv
+import numpy as np
+
+cap = cv.VideoCapture(&quot;Deft-Muse2.mp4&quot;)
+assert cap.isOpened() and cap.get(cv.CAP_PROP_FPS) == 24
+
+def frames():
+    for i in range(216):
+        ok, frame = cap.read()
+        assert ok and frame.shape == (1280, 720, 3)
+        yield i, frame
+    assert not cap.read()[0]
+    cap.release()
+
+measurements = []
+for i, image in frames():
+    if i &lt; 162:
+        continue
+    gray = cv.cvtColor(image, cv.COLOR_BGR2GRAY)
+    if i == 162:
+        patch = gray[565:865, 211:509].copy()
+    area = gray[525:905, 171:549]
+    scores = cv.matchTemplate(area, patch, cv.TM_CCOEFF_NORMED)
+    _, quality, _, (x, y) = cv.minMaxLoc(scores)
+    measurements.append((x - 40, y - 40, quality))
+
+x, y, fit = np.asarray(measurements).T
+print(&quot;frames&quot;, len(fit))
+print(&quot;x range&quot;, int(x.min()), int(x.max()))
+print(&quot;y range&quot;, int(y.min()), int(y.max()))
+print(f&quot;lowest match {fit.min():.3f}&quot;)
+print(&quot;x every 0.5 s&quot;, x[::12].astype(int).tolist())
+print(&quot;last 24 frames, x span&quot;, int(np.ptp(x[-24:])))
+</code></pre>
+<pre><code class="language-text">frames 54
+x range 0 19
+y range 0 0
+lowest match 0.894
+x every 0.5 s [0, 13, 18, 19, 19]
+last 24 frames, x span 0
+</code></pre>
+<h2>Where a fixed callout might work</h2>
+<p>The horizontal offset reaches 13 pixels by the second half-second sample and 19 pixels by the fourth. In the last 24 frames, the best horizontal match stays at one integer position. Try anchoring a static label pointer only during that shorter interval. For earlier frames, inspect a tracked placement.</p>
+<p>The lowest correlation score is 0.894. That score describes visual similarity to the initial patch. Patch scale, deformation, highlights and a change in label design can bias the inferred position. A flat integer trace also leaves room for subpixel motion.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../picture/find-a-caption-backdrop.html">Where is there room for light captions across three product shots? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/end-card-registration.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

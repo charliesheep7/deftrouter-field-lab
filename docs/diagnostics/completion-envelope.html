@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose an output budget that leaves room for a video run · Deftrouter Field Lab</title><meta name="description" content="In this scenario, 866 output tokens per request keep the modeled total below the three-dollar planning allowance. The next token per request takes the batch over budget.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/completion-envelope.html"><meta property="og:title" content="Choose an output budget that leaves room for a video run"><meta property="og:description" content="In this scenario, 866 output tokens per request keep the modeled total below the three-dollar planning allowance. The next token per request takes the batch over budget."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/completion-envelope.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Choose an output budget that leaves room for a video run", "description": "In this scenario, 866 output tokens per request keep the modeled total below the three-dollar planning allowance. The next token per request takes the batch over budget.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/completion-envelope.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/completion-envelope.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>Choose an output budget that leaves room for a video run</h1>
+<p>In this scenario, 866 output tokens per request keep the modeled total below the three-dollar planning allowance. The next token per request takes the batch over budget.</p>
+<p>A creative pipeline sends 50 independent planning requests and reserves $2 of a hypothetical $5 internal budget for video. Each GPT-6.3 Astra request uses an estimated 4,000 uncached input tokens. How many output tokens per request fit the planning allowance?</p>
+<p>Compute a conservative integer ceiling under this budget model. Round down after allocating the input cost to every request. The result is specific to the project budget.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from decimal import Decimal as D
+count, inputs = 50, 4000
+input_rate, output_rate = D('7.2'), D('36')
+allowance = D('5') - D('2')
+def batch(outputs):
+    return count * (inputs*input_rate + outputs*output_rate) / 1_000_000
+if batch(0) &gt; allowance:
+    raise ValueError('Revise the number of requests before allocating output')
+limit = int((allowance - batch(0)) * 1_000_000 // (count * output_rate))
+print('Per request output allowance', limit)
+print('Estimated maximum USD', batch(limit))
+print('First step over USD', batch(limit + 1))
+assert batch(limit) &lt;= allowance &lt; batch(limit + 1)
+</code></pre>
+<pre><code class="language-text">Per request output allowance 866
+Estimated maximum USD 2.9988
+First step over USD 3.0006
+</code></pre>
+<h2>Check the deliverable before setting a cap</h2>
+<p>Use the result to decide whether a complete shot list fits. If it does not, reduce the number of briefs or revisit the reserve with the project owner. Setting a tight completion allowance can cut off a structured response mid-field.</p>
+<p>The example uses ordinary token rates and assumes every request reaches its cap. Wallet holds, attachments, concurrent keys and different input counts can require more headroom. Check current prices and output options before submitting work. Obtain a separate video quote to replace the hypothetical reserve.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://deftrouter.com/help#chat-limits">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/context-threshold.html">The cost of one extra input token at a long-context boundary →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/completion-envelope.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What should a resolution picker show for a model with an empty list? · Deftrouter Field Lab</title><meta name="description" content="Keep the standard price visible and omit the resolution field for the two fixed-tier Kling examples.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/default-is-not-a-resolution.html"><meta property="og:title" content="What should a resolution picker show for a model with an empty list?"><meta property="og:description" content="Keep the standard price visible and omit the resolution field for the two fixed-tier Kling examples."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/default-is-not-a-resolution.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "What should a resolution picker show for a model with an empty list?", "description": "Keep the standard price visible and omit the resolution field for the two fixed-tier Kling examples.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/default-is-not-a-resolution.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/default-is-not-a-resolution.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>What should a resolution picker show for a model with an empty list?</h1>
+<p>Keep the standard price visible and omit the resolution field for the two fixed-tier Kling examples.</p>
+<p>Two video models in this Deftrouter snapshot have a price and an empty list of explicit resolutions. A careless dashboard could display a zero price or invent a 720p control. A safer design treats the pricing tier and the request field as separate pieces of information.</p>
+<p>Test a named resolution against two standard-mode examples. Each row below contains the advertised resolutions and the generation rates per second in USD.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from decimal import Decimal as D
+rows = {'kling-2.6': ([], {'default': D('0.043')}),
+ 'kling-o1': ([], {'default': D('0.074')}),
+ 'muse-video-2': (['720p'], {'720p': D('0.016')})}
+
+def choose(model, value=None):
+    sizes, prices = rows[model]
+    if not sizes and 'default' in prices and value is None:
+        return {}, prices['default']
+    if value in sizes and value in prices:
+        return {'resolution': value}, prices[value]
+    raise ValueError('No explicit price for this selection')
+
+for model, selection in [('kling-2.6', None), ('kling-o1', None), ('muse-video-2', '720p')]:
+    fields, rate = choose(model, selection)
+    print(model, fields, 'USD/s', rate)
+assert choose('kling-o1')[0] == {}
+try:
+    choose('kling-2.6', '720p')
+except ValueError:
+    print('Explicit 720p selection blocked')
+else:
+    raise AssertionError('A resolution was invented')
+</code></pre>
+<pre><code class="language-text">kling-2.6 {} USD/s 0.043
+kling-o1 {} USD/s 0.074
+muse-video-2 {'resolution': '720p'} USD/s 0.016
+Explicit 720p selection blocked
+</code></pre>
+<h2>A safe picker state</h2>
+<p>For the two Kling entries, label the tier “Standard” and omit the resolution field. For Muse, submit the selected resolution literally. The dictionaries printed here are fragments for the resolution control only. Read each model’s other options before sending a complete request.</p>
+<p>A blank price needs its own unavailable state. A fixed price bucket does not reveal output pixel dimensions. Check the downloaded file when a placement has strict size rules. Recheck current options and quote your job before paying.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/videos/models">Deftrouter video capabilities</a> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://deftrouter.com/help#kling-2.6">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/exact-length-cut.html">Can three fixed-duration clips fill a 23-second slot exactly? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/default-is-not-a-resolution.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

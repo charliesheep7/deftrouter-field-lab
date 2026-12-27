@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Muse 2 extensions are ready after an overnight restart? · Deftrouter Field Lab</title><meta name="description" content="A campaign has two approved endings for the same opening. A third shot extends one of those endings. After restarting the scheduler, it is tempting to enqueue every row that has no…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/extension-dependency-graph.html"><meta property="og:title" content="Which Muse 2 extensions are ready after an overnight restart?"><meta property="og:description" content="A campaign has two approved endings for the same opening. A third shot extends one of those endings. After restarting the scheduler, it is tempting to enqueue every row that has no…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/extension-dependency-graph.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Which Muse 2 extensions are ready after an overnight restart?", "description": "A campaign has two approved endings for the same opening. A third shot extends one of those endings. After restarting the scheduler, it is tempting to enqueue every row that has no…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/extension-dependency-graph.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/extension-dependency-graph.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Which Muse 2 extensions are ready after an overnight restart?</h1>
+<p>A campaign has two approved endings for the same opening. A third shot extends one of those endings. After restarting the scheduler, it is tempting to enqueue every row that has no task ID yet.</p>
+<p><a href="https://deftrouter.com/help#video-options">Muse 2 extensions on Deftrouter</a> can refer to a previous completed Muse video through <code>previous_job_id</code>. Model the dependency first. This offline example assumes every parent belongs to the same authorized key and uses Muse 2. Synthetic labels stand in for private records.</p>
+<pre><code class="language-python">from graphlib import TopologicalSorter, CycleError
+
+def ready(parents, state):
+    if set(state) != set(parents):
+        raise ValueError(&quot;state coverage&quot;)
+    graph = {}
+    for shot, parent in parents.items():
+        if parent is not None and parent not in parents:
+            raise ValueError(&quot;missing parent&quot;)
+        graph[shot] = () if parent is None else (parent,)
+    order = list(TopologicalSorter(graph).static_order())
+    return sorted(s for s in order
+                  if state[s] == &quot;approved&quot;
+                  and (parents[s] is None or state[parents[s]] == &quot;completed&quot;))
+
+links = {&quot;intro&quot;: None, &quot;blue&quot;: &quot;intro&quot;, &quot;gold&quot;: &quot;intro&quot;, &quot;detail&quot;: &quot;blue&quot;}
+state = {&quot;intro&quot;: &quot;completed&quot;, &quot;blue&quot;: &quot;in_progress&quot;, &quot;gold&quot;: &quot;approved&quot;, &quot;detail&quot;: &quot;approved&quot;}
+assert ready(links, state) == [&quot;gold&quot;]
+print(&quot;first pass&quot;, *ready(links, state))
+state[&quot;blue&quot;] = &quot;completed&quot;
+print(&quot;second pass&quot;, *ready(links, state))
+assert ready(links, state) == [&quot;detail&quot;, &quot;gold&quot;]
+try:
+    ready({**links, &quot;intro&quot;: &quot;detail&quot;}, state)
+except CycleError:
+    print(&quot;cycle blocked&quot;)
+else:
+    raise AssertionError(&quot;expected a cycle&quot;)
+</code></pre>
+<pre><code class="language-text">first pass gold
+second pass detail gold
+cycle blocked
+</code></pre>
+<p>The second pass still includes gold because planning does not mark work as dispatched. Use an atomic claim before dispatching it. <code>approved</code> is local state.</p>
+<p>Before using any selected parent, confirm eligibility and quote the new segment. Save the resulting segment and its parent relationship so an editor can assemble the entire sequence. This example requires Python 3.9 or newer.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/fair-polling-across-editors.html">Share six polling slots between three video editors →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/extension-dependency-graph.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

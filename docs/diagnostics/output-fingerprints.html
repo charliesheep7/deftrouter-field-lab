@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can you recover an image model ID from three price points? · Deftrouter Field Lab</title><meta name="description" content="GPT Image 2.5 and 2.6 share all three standard price points in this extract. Price alone leaves the identity ambiguous.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/output-fingerprints.html"><meta property="og:title" content="Can you recover an image model ID from three price points?"><meta property="og:description" content="GPT Image 2.5 and 2.6 share all three standard price points in this extract. Price alone leaves the identity ambiguous."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/output-fingerprints.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Can you recover an image model ID from three price points?", "description": "GPT Image 2.5 and 2.6 share all three standard price points in this extract. Price alone leaves the identity ambiguous.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/output-fingerprints.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/output-fingerprints.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>Can you recover an image model ID from three price points?</h1>
+<p>GPT Image 2.5 and 2.6 share all three standard price points in this extract. Price alone leaves the identity ambiguous.</p>
+<p>A team receives cost exports that preserve output tier and rate but omit the public model ID. An analyst suggests joining each row back to the model catalog using its three prices. Test whether that reconstruction has a unique answer.</p>
+<p>Select every image model with an explicit 1K, 2K and 4K tier, allowing a standard-mode prefix. Compare only the three amounts in order. The projection drops mode names on purpose to reproduce the information that the hypothetical export retained.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from decimal import Decimal as D
+from collections import defaultdict
+prices = {'gpt-image-2': (D('0.024'), D('0.039'), D('0.065')),
+ 'gpt-image-2.5': (D('0.012'), D('0.035'), D('0.049')),
+ 'gpt-image-2.6': (D('0.012'), D('0.035'), D('0.049')),
+ 'nano-banana-3': (D('0.015'), D('0.019'), D('0.026')),
+ 'seedream-5-5': (D('0.019'), D('0.0425'), D('0.074'))}
+index = defaultdict(list)
+for model, row in prices.items():
+    index[row].append(model)
+for amounts, names in index.items():
+    if len(names) &gt; 1:
+        print('Shared USD schedule', ' / '.join(map(str, amounts)))
+        print('Candidates', ', '.join(names))
+assert prices['gpt-image-2.5'] == prices['gpt-image-2.6']
+assert len(index) &lt; len(prices)
+</code></pre>
+<pre><code class="language-text">Shared USD schedule 0.012 / 0.035 / 0.049
+Candidates gpt-image-2.5, gpt-image-2.6
+</code></pre>
+<h2>A repair strategy for ambiguous exports</h2>
+<p>At least two public IDs have identical standard rates across all three sizes. Preserve the public model ID, requested mode, size and rate timestamp with every line item. For existing rows, report the candidate set until a receipt or a job record resolves the identity.</p>
+<p>The overlap says nothing about model quality or input compatibility. A later price change can also make a historical receipt appear to match a different model. Use a fresh price table for future estimates and the original record for historical attribution.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://deftrouter.com/help#gpt-image-2.6">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/pixel-cliff.html">Why sixteen extra rows can double an image estimate →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/output-fingerprints.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

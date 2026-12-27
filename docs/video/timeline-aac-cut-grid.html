@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can you cut both tracks exactly four seconds into an MP4? · Deftrouter Field Lab</title><meta name="description" content="At 4.000 seconds the Deftrouter sample has a video frame boundary. The nearest audio packet starts are 10.667 milliseconds on either side. Of the eight interior whole seconds in this…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-aac-cut-grid.html"><meta property="og:title" content="Can you cut both tracks exactly four seconds into an MP4?"><meta property="og:description" content="At 4.000 seconds the Deftrouter sample has a video frame boundary. The nearest audio packet starts are 10.667 milliseconds on either side. Of the eight interior whole seconds in this…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-aac-cut-grid.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Can you cut both tracks exactly four seconds into an MP4?", "description": "At 4.000 seconds the Deftrouter sample has a video frame boundary. The nearest audio packet starts are 10.667 milliseconds on either side. Of the eight interior whole seconds in this…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-aac-cut-grid.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/timeline-aac-cut-grid.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#video">← All guides</a></div>
+<article><div class="label">Media delivery · English</div><h1>Can you cut both tracks exactly four seconds into an MP4?</h1>
+<p>At 4.000 seconds the Deftrouter sample has a video frame boundary. The nearest audio packet starts are 10.667 milliseconds on either side. Of the eight interior whole seconds in this clip, only 8.000 is also an AAC packet boundary.</p>
+<p>Suppose an editor wants to split one ad into short variants by copying compressed packets. Compare the presentation times of both tracks as exact fractions. Round only when printing the result. The intersection reveals where a cut could start at the beginning of both packets.</p>
+<p><em>Measured 2026-12-27 UTC · Python 3.12.6 and ffprobe 9.0.2</em></p>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<pre><code class="language-python">import json, subprocess
+from fractions import Fraction
+
+def boundaries(kind):
+    d = json.loads(subprocess.check_output([
+        &quot;ffprobe&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-select_streams&quot;, kind, &quot;-of&quot;, &quot;json&quot;,
+        &quot;-show_entries&quot;, &quot;packet=pts:stream=time_base&quot;, &quot;Deft-Muse2.mp4&quot;
+    ]))
+    tick = Fraction(d[&quot;streams&quot;][0][&quot;time_base&quot;])
+    return {p[&quot;pts&quot;] * tick for p in d[&quot;packets&quot;] if p[&quot;pts&quot;] &gt;= 0}
+
+video = boundaries(&quot;v:0&quot;)
+audio = boundaries(&quot;a:0&quot;)
+shared = sorted(video &amp; audio)
+print(&quot;shared packet starts in seconds&quot;, *(f&quot;{float(t):.3f}&quot; for t in shared))
+for second in (1, 4, 8):
+    assert second in video
+    earlier = max(t for t in audio if t &lt;= second)
+    later = min(t for t in audio if t &gt;= second)
+    print(f&quot;{second} s | previous {(earlier-second)*1000:+.3f} ms | next {(later-second)*1000:+.3f} ms&quot;)
+assert set(range(1,9)) &amp; set(shared) == {8}
+</code></pre>
+<pre><code class="language-text">shared packet starts in seconds 0.000 2.667 5.333 8.000
+1 s | previous -18.667 ms | next +2.667 ms
+4 s | previous -10.667 ms | next +10.667 ms
+8 s | previous +0.000 ms | next +0.000 ms
+</code></pre>
+<h2>Why those times recur</h2>
+<p>The video frame lasts 2,000 audio samples at this file’s 48 kHz clock. Most AAC packets span 1,024 samples. Both grids meet every 128,000 samples, or 64 video frames and 125 AAC blocks. The display rounds the intermediate intersections to three decimal places.</p>
+<p>For a frame-accurate four-second edit, work on decoded audio and handle the new boundary explicitly. Even a shared packet start still needs a suitable video random access point and correct audio priming. Check the finished join in a player before delivering.</p>
+<p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://ffmpeg.org/ffprobe.html">ffprobe packet and time base fields</a> · <a href="https://ffmpeg.org/ffmpeg.html#Streamcopy">FFmpeg stream copy</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../video/timeline-frame-rounding.html">How a 24 fps ad picks up 72 ms of caption drift →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/timeline-aac-cut-grid.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which models survive a 32-second single-take brief at 1080p? · Deftrouter Field Lab</title><meta name="description" content="Three models satisfy the final length and 1080p filters. Only HappyWan Video also lists 720p for the review pass.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/long-take-shortlist.html"><meta property="og:title" content="Which models survive a 32-second single-take brief at 1080p?"><meta property="og:description" content="Three models satisfy the final length and 1080p filters. Only HappyWan Video also lists 720p for the review pass."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/long-take-shortlist.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Which models survive a 32-second single-take brief at 1080p?", "description": "Three models satisfy the final length and 1080p filters. Only HappyWan Video also lists 720p for the review pass.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/long-take-shortlist.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/long-take-shortlist.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>Which models survive a 32-second single-take brief at 1080p?</h1>
+<p>Three models satisfy the final length and 1080p filters. Only HappyWan Video also lists 720p for the review pass.</p>
+<p>The talent needs one continuous walk through a showroom. A stitched sequence is a different deliverable. First filter Deftrouter’s public capability list for a long enough take and a named resolution. The extract includes every row in the snapshot whose maximum reaches 30 seconds. Each row stores minimum, maximum and advertised tiers.</p>
+<p>The second pass tests a client request to deliver a 720p draft from the same model. Explicit generation tiers matter when the brief forbids local resizing.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">rows = {'alibaba-happywan-prime': (2, 45, ['1080p', '480p']),
+ 'happywan-video': (2, 45, ['1080p', '480p', '720p']),
+ 'kling-4.5-preview': (3, 45, ['1080p', '480p']),
+ 'magi-2': (4, 30, ['1080p']),
+ 'muse-video-2': (4, 30, ['720p']),
+ 'pixverse-7': (3, 60, ['480p', '720p']),
+ 'seedance-2.5': (4, 30, ['1080p', '480p', '4k', '720p']),
+ 'wan-3.0': (2, 30, ['1080p', '480p']),
+ 'wan-3.0-prime': (2, 30, ['1080p', '480p'])}
+def shortlist(length, tiers):
+    return sorted(model for model, (low, high, supported) in rows.items()
+                  if low &lt;= length &lt;= high and tiers.issubset(supported))
+
+final = shortlist(32, {'1080p'})
+both = shortlist(32, {'720p', '1080p'})
+print('1080p candidates', ', '.join(final))
+print('Both tiers', ', '.join(both))
+assert len(final) == 3 and both == ['happywan-video']
+assert not shortlist(46, {'1080p'})
+</code></pre>
+<pre><code class="language-text">1080p candidates alibaba-happywan-prime, happywan-video, kling-4.5-preview
+Both tiers happywan-video
+</code></pre>
+<h2>The hidden cost of a review format</h2>
+<p>The draft requirement narrows the shortlist from three names to one. Ask whether the editor can downscale a single master. If that is acceptable, restore all three candidates and compare the cost of a master with the cost of a draft plus a separate master. Two generations may differ even with an identical brief.</p>
+<p>These checks use advertised bounds. They do not verify key access, accepted reference combinations, output quality or the ability to maintain a continuous shot. Re-read the current model record and quote a valid payload before committing.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/videos/models">Deftrouter video capabilities</a> · <a href="https://deftrouter.com/help#quote">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/output-fingerprints.html">Can you recover an image model ID from three price points? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/long-take-shortlist.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

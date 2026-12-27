@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A JSON formatter changed the request after a disconnect · Deftrouter Field Lab</title><meta name="description" content="A Korean prompt came from a design brief. A second process loaded the stored JSON and re-serialized it with its own formatting defaults. Both processes see equal dictionaries, yet…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/same-json-different-bytes.html"><meta property="og:title" content="A JSON formatter changed the request after a disconnect"><meta property="og:description" content="A Korean prompt came from a design brief. A second process loaded the stored JSON and re-serialized it with its own formatting defaults. Both processes see equal dictionaries, yet…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/same-json-different-bytes.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "A JSON formatter changed the request after a disconnect", "description": "A Korean prompt came from a design brief. A second process loaded the stored JSON and re-serialized it with its own formatting defaults. Both processes see equal dictionaries, yet…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/same-json-different-bytes.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/same-json-different-bytes.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>A JSON formatter changed the request after a disconnect</h1>
+<p>A Korean prompt came from a design brief. A second process loaded the stored JSON and re-serialized it with its own formatting defaults. Both processes see equal dictionaries, yet their outgoing bytes differ.</p>
+<p><a href="https://deftrouter.com/help#create-video">Deftrouter’s video guide</a> requires the original request bytes for an allowed replay. This offline test separates semantic equality from wire equality and checks the other saved context as well. All labels are synthetic.</p>
+<pre><code class="language-python">import json
+from dataclasses import dataclass, replace
+
+@dataclass(frozen=True)
+class Envelope:
+    body: bytes
+    credential_version: str
+    history: bool
+    request_label: str
+
+payload = {&quot;prompt&quot;: &quot;  한 모금 🍊\r\n&quot;, &quot;duration&quot;: 9, &quot;model&quot;: &quot;muse-video-2&quot;}
+original = json.dumps(payload, ensure_ascii=False, separators=(&quot;,&quot;, &quot;:&quot;)).encode()
+stored = Envelope(original, &quot;team-a-v3&quot;, True, &quot;local-52&quot;)
+rewritten = json.dumps(json.loads(original), sort_keys=True).encode()
+assert json.loads(original) == json.loads(rewritten)
+assert original != rewritten
+
+def differences(a, b):
+    fields = (&quot;body&quot;, &quot;credential_version&quot;, &quot;history&quot;, &quot;request_label&quot;)
+    return [field for field in fields if getattr(a, field) != getattr(b, field)]
+
+candidates = [
+    replace(stored, body=rewritten),
+    replace(stored, history=False, credential_version=&quot;team-a-v4&quot;),
+    replace(stored, body=bytes(original)),
+]
+result = [differences(stored, candidate) for candidate in candidates]
+assert result == [[&quot;body&quot;], [&quot;credential_version&quot;, &quot;history&quot;], []]
+assert json.loads(original)[&quot;prompt&quot;] == payload[&quot;prompt&quot;]
+for row in result:
+    print(&quot;, &quot;.join(row) or &quot;context matches&quot;)
+</code></pre>
+<pre><code class="language-text">body
+credential_version, history
+context matches
+</code></pre>
+<p>Save the final encoded payload once. Preserve the prompt’s leading spaces, line endings, accents and emoji. A credential alias must resolve to the same key version even after rotation.</p>
+<p>A match grants no permission to retry. A lost response still calls for checking Task Logs and Usage logs. This example never resends anything.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/stale-worker-fencing.html">Stop an old downloader from overwriting a newer worker’s result →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/same-json-different-bytes.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

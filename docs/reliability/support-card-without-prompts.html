@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn a failed status check into a shareable support note · Deftrouter Field Lab</title><meta name="description" content="A debug capture contains a customer prompt, a credential field and a private download address. Pasting the whole capture into a support ticket would disclose more than the…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/support-card-without-prompts.html"><meta property="og:title" content="Turn a failed status check into a shareable support note"><meta property="og:description" content="A debug capture contains a customer prompt, a credential field and a private download address. Pasting the whole capture into a support ticket would disclose more than the…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/support-card-without-prompts.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn a failed status check into a shareable support note", "description": "A debug capture contains a customer prompt, a credential field and a private download address. Pasting the whole capture into a support ticket would disclose more than the…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/support-card-without-prompts.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/support-card-without-prompts.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Turn a failed status check into a shareable support note</h1>
+<p>A debug capture contains a customer prompt, a credential field and a private download address. Pasting the whole capture into a support ticket would disclose more than the investigator needs.</p>
+<p><a href="https://deftrouter.com/help#contact">Deftrouter’s support guide</a> identifies useful correlation fields. Build a fresh record from those fields. This offline example uses synthetic data, rejects naive timestamps and accepts only a restricted local request-ID format. It makes no network requests.</p>
+<pre><code class="language-python">from datetime import datetime, timezone
+import re
+
+def note(event):
+    stamp = datetime.fromisoformat(event[&quot;at&quot;])
+    if stamp.utcoffset() is None:
+        raise ValueError(&quot;supply a timezone&quot;)
+    code = event[&quot;status&quot;]
+    if type(code) is not int or not 100 &lt;= code &lt;= 599:
+        raise ValueError(&quot;invalid HTTP status&quot;)
+    result = {&quot;at_utc&quot;: stamp.astimezone(timezone.utc).isoformat(), &quot;http&quot;: code}
+    headers = {k.lower(): v for k, v in event.get(&quot;headers&quot;, {}).items()}
+    rid = headers.get(&quot;x-request-id&quot;) or event.get(&quot;request_id&quot;)
+    if isinstance(rid, str) and re.fullmatch(r&quot;[A-Za-z0-9._-]{1,96}&quot;, rid):
+        result[&quot;request_id&quot;] = rid
+    return result
+
+sample = {
+    &quot;at&quot;: &quot;2026-04-02T00:15:00+09:00&quot;,
+    &quot;status&quot;: 503,
+    &quot;headers&quot;: {&quot;X-Request-ID&quot;: &quot;demo-447&quot;, &quot;Authorization&quot;: &quot;omitted&quot;},
+    &quot;prompt&quot;: &quot;private draft&quot;,
+    &quot;download_address&quot;: &quot;private address&quot;,
+}
+card = note(sample)
+assert set(card) == {&quot;at_utc&quot;, &quot;http&quot;, &quot;request_id&quot;}
+assert card[&quot;at_utc&quot;].startswith(&quot;2026-04-01T15:15&quot;)
+assert &quot;request_id&quot; not in note({**sample, &quot;headers&quot;: {&quot;x-request-id&quot;: &quot;a\nb&quot;}})
+for field, value in card.items():
+    print(field, value)
+</code></pre>
+<pre><code class="language-text">at_utc 2026-04-01T15:15:00+00:00
+http 503
+request_id demo-447
+</code></pre>
+<p>The timestamp crosses a calendar day when converted from Seoul time to UTC. Preserve the offset or normalize explicitly. A date without a timezone can send a search to the wrong shift.</p>
+<p>Review the request identifier before sending the note privately. A character filter cannot establish that a field contains safe data. Keep the video task ID separately for polling. Neither identifier authenticates an API call.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/three-openings-one-source.html">Archive one Muse render and three exports without losing their lineage →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/support-card-without-prompts.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What happens to the button lettering in a 180-pixel preview? · Deftrouter Field Lab</title><meta name="description" content="A button may remain visible after the text inside it fragments. In the Deftrouter offer frame, the bright lettering forms seven connected regions at both 720 and 360 pixels of picture…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/picture/small-screen-cta-type.html"><meta property="og:title" content="What happens to the button lettering in a 180-pixel preview?"><meta property="og:description" content="A button may remain visible after the text inside it fragments. In the Deftrouter offer frame, the bright lettering forms seven connected regions at both 720 and 360 pixels of picture…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/picture/small-screen-cta-type.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "What happens to the button lettering in a 180-pixel preview?", "description": "A button may remain visible after the text inside it fragments. In the Deftrouter offer frame, the bright lettering forms seven connected regions at both 720 and 360 pixels of picture…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/picture/small-screen-cta-type.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/small-screen-cta-type.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#picture">← All guides</a></div>
+<article><div class="label">Visual QA · English</div><h1>What happens to the button lettering in a 180-pixel preview?</h1>
+<p>A button may remain visible after the text inside it fragments. In the <a href="https://deftrouter.com/tools/product-photo-video-ad#offer">Deftrouter offer frame</a>, the bright lettering forms seven connected regions at both 720 and 360 pixels of picture width. At a 180-pixel width it breaks into <strong>15 regions</strong>, with just six rows of bright ink.</p>
+<p>The question is whether the words survive reduction, even when the surrounding dark shape still looks clear.</p>
+<h2>Reproduce the measurement</h2>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">original Deftrouter example MP4</a> as <code>Deft-Muse2.mp4</code> in your working directory. The figures below use Python 3.12, OpenCV 5.0.0 and NumPy 2.2.6. Frame numbers start at zero.</p>
+<p>Use frame 190 and area-based resampling at four widths. A small central rectangle inside the button avoids the orange background. Mark pixels brighter than 180 in grayscale and count connected regions, allowing diagonal neighbors. Measure the vertical span between the first and last occupied rows.</p>
+<p>All resizing happens in memory. No new video or artwork is saved.</p>
+<pre><code class="language-python">import cv2 as cv
+import numpy as np
+
+cap = cv.VideoCapture(&quot;Deft-Muse2.mp4&quot;)
+assert cap.isOpened() and cap.get(cv.CAP_PROP_FPS) == 24
+
+def frames():
+    for i in range(216):
+        ok, frame = cap.read()
+        assert ok and frame.shape == (1280, 720, 3)
+        yield i, frame
+    assert not cap.read()[0]
+    cap.release()
+
+for i, image in frames():
+    if i == 190:
+        sample = image.copy()
+
+for width in (720, 360, 180, 90):
+    scale = width / 720
+    small = cv.resize(sample, (width, int(1280 * scale)), interpolation=cv.INTER_AREA)
+    gray = cv.cvtColor(small, cv.COLOR_BGR2GRAY)
+    core = gray[round(287*scale):round(335*scale), round(276*scale):round(444*scale)]
+    ink = (core &gt; 180).astype(np.uint8)
+    rows = np.flatnonzero(ink.any(axis=1))
+    height = int(rows[-1] - rows[0] + 1) if rows.size else 0
+    components = cv.connectedComponents(ink, connectivity=8)[0] - 1
+    print(f&quot;{width}px wide | text band {height}px | &quot;
+          f&quot;bright pixels {ink.sum()} | islands {components}&quot;)
+</code></pre>
+<pre><code class="language-text">720px wide | text band 32px | bright pixels 1434 | islands 7
+360px wide | text band 16px | bright pixels 325 | islands 7
+180px wide | text band 6px | bright pixels 66 | islands 15
+90px wide | text band 1px | bright pixels 2 | islands 2
+</code></pre>
+<h2>A practical thumbnail decision</h2>
+<p>At 90 pixels wide, just two pixels clear the threshold. Use the larger preview to judge the button itself and consider a separate, simpler cover for very small placements. If the words must be readable in the small view, test a larger text treatment there.</p>
+<p>Connected regions are not letters. A counter can disappear, strokes can merge, and anti-aliased edges can drop below the threshold. The pixel widths refer to raster samples, not CSS widths or a device’s apparent size. Review the actual placement on the target screen.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../picture/warm-palette-drift.html">Does the orange palette survive the macro shot? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/small-screen-cta-type.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

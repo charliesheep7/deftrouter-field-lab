@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a batch worker resubmit a timed-out generation? · Deftrouter Field Lab</title><meta name="description" content="A client library might treat every HTTP 503 as a signal to repeat the last operation. For a paid video request that can start a second job. Put an evidence check between the network…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/paid-retry-evidence.html"><meta property="og:title" content="Can a batch worker resubmit a timed-out generation?"><meta property="og:description" content="A client library might treat every HTTP 503 as a signal to repeat the last operation. For a paid video request that can start a second job. Put an evidence check between the network…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/paid-retry-evidence.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Can a batch worker resubmit a timed-out generation?", "description": "A client library might treat every HTTP 503 as a signal to repeat the last operation. For a paid video request that can start a second job. Put an evidence check between the network…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/paid-retry-evidence.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/paid-retry-evidence.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Can a batch worker resubmit a timed-out generation?</h1>
+<p>A client library might treat every HTTP 503 as a signal to repeat the last operation. For a paid video request that can start a second job. Put an evidence check between the network layer and any operator decision.</p>
+<p><a href="https://deftrouter.com/help#common-errors">Deftrouter’s retry guide</a> describes two error flags. This offline table of synthetic responses tests missing information, contradictory outcomes and even a misleading string. The only permissive outcome routes to a person for review.</p>
+<pre><code class="language-python">def generation_decision(status, response):
+    if status is None or status == 409:
+        return &quot;reconcile&quot;
+    if not isinstance(status, int) or not 400 &lt;= status &lt; 600:
+        return &quot;inspect response&quot;
+    if not isinstance(response, dict) or response.get(&quot;id&quot;):
+        return &quot;reconcile&quot;
+    detail = response.get(&quot;error&quot;)
+    if not isinstance(detail, dict):
+        return &quot;reconcile&quot;
+    if detail.get(&quot;submitted&quot;) is False and detail.get(&quot;retryable&quot;) is True:
+        return &quot;review permitted retry&quot;
+    return &quot;reconcile&quot;
+
+clear = {&quot;error&quot;: {&quot;submitted&quot;: False, &quot;retryable&quot;: True}}
+examples = [
+    (None, {}),
+    (409, clear),
+    (503, {&quot;error&quot;: {&quot;retryable&quot;: True}}),
+    (503, {&quot;error&quot;: {&quot;submitted&quot;: False, &quot;retryable&quot;: &quot;true&quot;}}),
+    (503, {&quot;id&quot;: &quot;known-job&quot;, **clear}),
+    (503, clear),
+]
+outcomes = [generation_decision(*case) for case in examples]
+assert outcomes == [&quot;reconcile&quot;] * 5 + [&quot;review permitted retry&quot;]
+assert generation_decision(200, {&quot;status&quot;: &quot;failed&quot;}) == &quot;inspect response&quot;
+for i, outcome in enumerate(outcomes, 1):
+    print(i, outcome)
+</code></pre>
+<pre><code class="language-text">1 reconcile
+2 reconcile
+3 reconcile
+4 reconcile
+5 reconcile
+6 review permitted retry
+</code></pre>
+<p>The fourth example catches a Python trap. A nonempty string is truthy even if its value is <code>&quot;false&quot;</code>. Require real JSON booleans. The fifth catches an internally inconsistent fixture containing an ID.</p>
+<p>Before any permitted retry, review the original request context and spending approval. Disable automatic generation retries in the SDK, reverse proxy and job worker separately.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/plan-a-range-request.html">A partial MP4 survived a reboot. Which bytes should the client request? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/paid-retry-evidence.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

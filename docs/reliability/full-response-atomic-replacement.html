@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What if the server answers a range request with the whole file? · Deftrouter Field Lab</title><meta name="description" content="A phone loses its connection midway through a download. The next response is HTTP 200 with a complete representation. Truncating the old partial immediately would destroy its useful…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/full-response-atomic-replacement.html"><meta property="og:title" content="What if the server answers a range request with the whole file?"><meta property="og:description" content="A phone loses its connection midway through a download. The next response is HTTP 200 with a complete representation. Truncating the old partial immediately would destroy its useful…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/full-response-atomic-replacement.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "What if the server answers a range request with the whole file?", "description": "A phone loses its connection midway through a download. The next response is HTTP 200 with a complete representation. Truncating the old partial immediately would destroy its useful…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/full-response-atomic-replacement.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/full-response-atomic-replacement.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>What if the server answers a range request with the whole file?</h1>
+<p>A phone loses its connection midway through a download. The next response is HTTP 200 with a complete representation. Truncating the old partial immediately would destroy its useful prefix if the new connection also breaks.</p>
+<p>The <a href="https://deftrouter.com/help#download">Deftrouter MP4 guide</a> treats 200 as a full file. This offline exercise models replacement of a dedicated, task-owned partial using a temporary sibling. It uses synthetic bytes and writes only inside a temporary folder.</p>
+<pre><code class="language-python">from pathlib import Path
+from tempfile import TemporaryDirectory, NamedTemporaryFile
+import os
+
+def replace_partial(partial, chunks, expected):
+    with NamedTemporaryFile(dir=partial.parent, delete=False) as temp:
+        candidate = Path(temp.name)
+        try:
+            for block in chunks:
+                temp.write(block)
+            if temp.tell() != expected or expected &lt;= 0:
+                raise EOFError(&quot;incomplete replacement&quot;)
+            temp.flush()
+            os.fsync(temp.fileno())
+        except BaseException:
+            temp.close()
+            candidate.unlink(missing_ok=True)
+            raise
+    try:
+        os.replace(candidate, partial)
+    finally:
+        candidate.unlink(missing_ok=True)
+
+with TemporaryDirectory() as folder:
+    partial = Path(folder) / &quot;demo.part&quot;
+    partial.write_bytes(b&quot;ABC&quot;)
+    try:
+        replace_partial(partial, [b&quot;AB&quot;, b&quot;CD&quot;], 6)
+    except EOFError:
+        print(&quot;interrupted&quot;, partial.read_text())
+    assert partial.read_bytes() == b&quot;ABC&quot;
+    replace_partial(partial, [b&quot;AB&quot;, b&quot;CDEF&quot;], 6)
+    assert partial.read_bytes() == b&quot;ABCDEF&quot;
+    assert list(Path(folder).iterdir()) == [partial]
+    print(&quot;complete&quot;, partial.read_text())
+</code></pre>
+<pre><code class="language-text">interrupted ABC
+complete ABCDEF
+</code></pre>
+<p>Keeping the temporary file on the same filesystem lets the rename replace the path atomically under normal local filesystem semantics. A single writer owns this partial. Do not apply replacement to an existing customer delivery.</p>
+<p>Validate the HTTP status, media type and task identity before calling this helper. For crash durability requirements, account for directory synchronization and filesystem behavior as well.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/lost-id-reconciliation.html">Three nearly identical tasks appeared after a lost response →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/full-response-atomic-replacement.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does the orange palette survive the macro shot? · Deftrouter Field Lab</title><meta name="description" content="In the Deftrouter ZEST ad, saturated warm color covers a median 84.5% of sampled pixels in the opening, 66.6% in the detail and 90.5% in the offer. A single average color for the…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/picture/warm-palette-drift.html"><meta property="og:title" content="Does the orange palette survive the macro shot?"><meta property="og:description" content="In the Deftrouter ZEST ad, saturated warm color covers a median 84.5% of sampled pixels in the opening, 66.6% in the detail and 90.5% in the offer. A single average color for the…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/picture/warm-palette-drift.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Does the orange palette survive the macro shot?", "description": "In the Deftrouter ZEST ad, saturated warm color covers a median 84.5% of sampled pixels in the opening, 66.6% in the detail and 90.5% in the offer. A single average color for the…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/picture/warm-palette-drift.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/warm-palette-drift.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#picture">← All guides</a></div>
+<article><div class="label">Visual QA · English</div><h1>Does the orange palette survive the macro shot?</h1>
+<p>In the <a href="https://deftrouter.com/tools/product-photo-video-ad#example">Deftrouter ZEST ad</a>, saturated warm color covers a median <strong>84.5%</strong> of sampled pixels in the opening, <strong>66.6%</strong> in the detail and <strong>90.5%</strong> in the offer. A single average color for the whole clip would bury the dip.</p>
+<p>This is a useful review when three shots need to feel like one campaign, especially if the detail includes reflective metal or water.</p>
+<h2>Reproduce the measurement</h2>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">original Deftrouter example MP4</a> as <code>Deft-Muse2.mp4</code> in your working directory. The figures below use Python 3.12, OpenCV 5.0.0 and NumPy 2.2.6. Frame numbers start at zero.</p>
+<p>Use every fourth pixel in both dimensions. For OpenCV’s eight-bit HSV representation, the warm band wraps across red at hue 0. Count warm pixels only when saturation reaches 100 and value reaches 80. Separately count pixels with saturation below 60.</p>
+<p>Assign frames to the <a href="https://deftrouter.com/tools/product-photo-video-ad/storyboard.csv">planned shot windows</a> by their start time. The first two frames beginning at or after the planned boundaries are 63 and 135. Take the median of each frame’s coverage within each section.</p>
+<pre><code class="language-python">import cv2 as cv
+import numpy as np
+
+cap = cv.VideoCapture(&quot;Deft-Muse2.mp4&quot;)
+assert cap.isOpened() and cap.get(cv.CAP_PROP_FPS) == 24
+
+def frames():
+    for i in range(216):
+        ok, frame = cap.read()
+        assert ok and frame.shape == (1280, 720, 3)
+        yield i, frame
+    assert not cap.read()[0]
+    cap.release()
+
+samples = []
+for i, frame in frames():
+    # A four-pixel sampling grid keeps this test light.
+    h, s, v = cv.split(cv.cvtColor(frame[::4, ::4], cv.COLOR_BGR2HSV))
+    warm = (h &lt;= 25) | (h &gt;= 175)
+    saturated = (s &gt;= 100) &amp; (v &gt;= 80)
+    samples.append([np.mean(warm &amp; saturated), np.mean(s &lt; 60)])
+
+for label, a, b in [(&quot;opening&quot;, 0, 63), (&quot;detail&quot;, 63, 135), (&quot;offer&quot;, 135, 216)]:
+    values = np.array(samples[a:b])
+    print(f&quot;{label} | warm {np.median(values[:,0]):.1%} | &quot;
+          f&quot;muted {np.median(values[:,1]):.1%}&quot;)
+</code></pre>
+<pre><code class="language-text">opening | warm 84.5% | muted 7.0%
+detail | warm 66.6% | muted 11.7%
+offer | warm 90.5% | muted 2.6%
+</code></pre>
+<h2>Interpreting the 17.9-point dip</h2>
+<p>The detail also contains a larger muted share. Before changing the grade, inspect which materials occupy more of the frame. The macro subject and the dark gradient behind the copy both affect the result.</p>
+<p>These bands describe this particular palette. They do not measure a brand color against a calibrated reference. The warm and muted categories deliberately leave intermediate colors unclassified. For packaging approval, use an approved swatch and track the same material across shots.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../picture/where-the-splash-moves.html">Can a splash carry the motion while the label stays relatively calm? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/warm-palette-drift.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

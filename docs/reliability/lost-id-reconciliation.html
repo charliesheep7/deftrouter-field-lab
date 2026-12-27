@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three nearly identical tasks appeared after a lost response · Deftrouter Field Lab</title><meta name="description" content="Two editors render the same product with the same model and duration. A third job appears one second later. When one workstation loses its response, matching on model, price and time…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/lost-id-reconciliation.html"><meta property="og:title" content="Three nearly identical tasks appeared after a lost response"><meta property="og:description" content="Two editors render the same product with the same model and duration. A third job appears one second later. When one workstation loses its response, matching on model, price and time…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/lost-id-reconciliation.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Three nearly identical tasks appeared after a lost response", "description": "Two editors render the same product with the same model and duration. A third job appears one second later. When one workstation loses its response, matching on model, price and time…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/lost-id-reconciliation.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/lost-id-reconciliation.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Three nearly identical tasks appeared after a lost response</h1>
+<p>Two editors render the same product with the same model and duration. A third job appears one second later. When one workstation loses its response, matching on model, price and time can attach the wrong customer’s output.</p>
+<p>The <a href="https://deftrouter.com/usage-logs">Deftrouter task log</a> is a place to investigate lost responses. This offline lab uses a synthetic export scoped to one team with simplified local columns. It ranks no candidate automatically. A separate local receipt is required to select one.</p>
+<pre><code class="language-python">rows = [
+    (&quot;A&quot;, &quot;studio&quot;, &quot;muse-video-2&quot;, 9, 101),
+    (&quot;B&quot;, &quot;studio&quot;, &quot;muse-video-2&quot;, 9, 102),
+    (&quot;C&quot;, &quot;studio&quot;, &quot;muse-video-2&quot;, 9, 103),
+    (&quot;D&quot;, &quot;test&quot;, &quot;muse-video-2&quot;, 9, 101),
+]
+
+def reconcile(rows, owner, model, seconds, window, recovered_id=None):
+    lo, hi = window
+    possible = {job for job, who, kind, length, at in rows
+                if (who, kind, length) == (owner, model, seconds) and lo &lt;= at &lt;= hi}
+    if recovered_id is not None and recovered_id in possible:
+        return &quot;confirm original receipt&quot;, recovered_id
+    if not possible:
+        return &quot;expand the search&quot;, None
+    return &quot;manual investigation&quot;, len(possible)
+
+def search(window, evidence=None):
+    return reconcile(rows, &quot;studio&quot;, &quot;muse-video-2&quot;, 9, window, evidence)
+
+assert search((100, 105))[1] == 3
+assert search((101, 101))[0] == &quot;manual investigation&quot;
+assert search((100, 105), &quot;D&quot;)[0] == &quot;manual investigation&quot;
+assert search((100, 105), &quot;B&quot;)[1] == &quot;B&quot;
+for result in (search((100, 105)), search((101, 101)), search((100, 105), &quot;B&quot;)):
+    print(*result)
+</code></pre>
+<pre><code class="language-text">manual investigation 3
+manual investigation 1
+confirm original receipt B
+</code></pre>
+<p>Even the one-candidate window requires investigation. Clock skew, delayed logging and unrelated jobs can make a solitary match misleading. Time filters are useful for narrowing the search.</p>
+<p>Keep tenant separation in the data source itself. Verify recovered IDs with the original key. If the outcome stays unclear, retain the request ID and timestamp for <a href="https://deftrouter.com/help#contact">support</a> and leave paid resubmission disabled.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/mp4-box-boundaries.html">Detect a truncated video before sending it to an editor →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/lost-id-reconciliation.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

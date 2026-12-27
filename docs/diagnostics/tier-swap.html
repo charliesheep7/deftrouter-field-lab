@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a client switch Seedance variants and preserve the selected resolution? · Deftrouter Field Lab</title><meta name="description" content="Only 480p and 720p are shared by all four variants here. A 4K project needs a user decision before switching to Fast or Mini.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/tier-swap.html"><meta property="og:title" content="Can a client switch Seedance variants and preserve the selected resolution?"><meta property="og:description" content="Only 480p and 720p are shared by all four variants here. A 4K project needs a user decision before switching to Fast or Mini."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/tier-swap.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Can a client switch Seedance variants and preserve the selected resolution?", "description": "Only 480p and 720p are shared by all four variants here. A 4K project needs a user decision before switching to Fast or Mini.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/tier-swap.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/tier-swap.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>Can a client switch Seedance variants and preserve the selected resolution?</h1>
+<p>Only 480p and 720p are shared by all four variants here. A 4K project needs a user decision before switching to Fast or Mini.</p>
+<p>An editing app exposes four Seedance variants. A user begins with 4K on Seedance 2.5 and switches to Mini. A stale dropdown can submit the old tier, while a silent fallback can deliver a lower resolution than the agreed master.</p>
+<p>Build a transition report from the published resolution sets and defaults. The display label “4K” and the machine key “4k” should resolve to the same advertised value. Preserve the model’s original key when constructing the request.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python"># variant -&gt; default, advertised resolution keys
+records = {'seedance-2.0': ('480p', ['1080p', '480p', '4k', '720p']),
+ 'seedance-2.0-fast': ('480p', ['480p', '720p']),
+ 'seedance-2.0-mini': ('720p', ['480p', '720p']),
+ 'seedance-2.5': ('480p', ['1080p', '480p', '4k', '720p'])}
+def transition(model, requested):
+    default, tiers = records[model]
+    keys = {tier.casefold(): tier for tier in tiers}
+    assert len(keys) == len(tiers)
+    assert default.casefold() in keys
+    if requested.casefold() in keys:
+        return 'keep', keys[requested.casefold()]
+    return 'ask before changing', default
+for name in records:
+    print(name, *transition(name, '4K'))
+shared = set.intersection(*(set(tiers) for default, tiers in records.values()))
+print('Shared tiers', sorted(shared))
+assert transition('seedance-2.0-mini','4K')[0].startswith('ask')
+assert shared == {'480p','720p'}
+</code></pre>
+<pre><code class="language-text">seedance-2.0 keep 4k
+seedance-2.0-fast ask before changing 480p
+seedance-2.0-mini ask before changing 720p
+seedance-2.5 keep 4k
+Shared tiers ['480p', '720p']
+</code></pre>
+<h2>A switch the user can audit</h2>
+<p>The printed default is a suggestion to review. Send no job until the user accepts any change. The shared tier set also gives the QA team a way to design a controlled cross-variant comparison. Use the same resolution and duration for every arm, even where defaults differ.</p>
+<p>Only the resolution dimension is compared here. A valid switch can still change maximum duration, reference limits, extension support and cost. Fetch the latest capability record and show a new quote with the revised settings.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/videos/models">Deftrouter video capabilities</a> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://deftrouter.com/help#seedance-2.5">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/wan-round-once.html">Two short references can consume a second that your Wan calculator missed →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/tier-swap.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

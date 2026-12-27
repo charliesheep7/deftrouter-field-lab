@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How quickly does the Shop now button become distinct? · Deftrouter Field Lab</title><meta name="description" content="The Deftrouter end card fades in above the can. At 6.458 seconds, a local brightness ratio inside the button measures 2.9. At 6.750 seconds it reaches 15.4. Measuring only the last…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/picture/shop-button-contrast.html"><meta property="og:title" content="How quickly does the Shop now button become distinct?"><meta property="og:description" content="The Deftrouter end card fades in above the can. At 6.458 seconds, a local brightness ratio inside the button measures 2.9. At 6.750 seconds it reaches 15.4. Measuring only the last…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/picture/shop-button-contrast.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How quickly does the Shop now button become distinct?", "description": "The Deftrouter end card fades in above the can. At 6.458 seconds, a local brightness ratio inside the button measures 2.9. At 6.750 seconds it reaches 15.4. Measuring only the last…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/picture/shop-button-contrast.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/shop-button-contrast.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#picture">← All guides</a></div>
+<article><div class="label">Visual QA · English</div><h1>How quickly does the Shop now button become distinct?</h1>
+<p>The <a href="https://deftrouter.com/tools/product-photo-video-ad#offer">Deftrouter end card</a> fades in above the can. At 6.458 seconds, a local brightness ratio inside the button measures <strong>2.9</strong>. At 6.750 seconds it reaches <strong>15.4</strong>. Measuring only the last frame would conceal the transition.</p>
+<p>The goal is to select representative frames for a legibility review. This calculation gives an estimate of the button’s visual separation from its lettering.</p>
+<h2>Reproduce the measurement</h2>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">original Deftrouter example MP4</a> as <code>Deft-Muse2.mp4</code> in your working directory. The figures below use Python 3.12, OpenCV 5.0.0 and NumPy 2.2.6. Frame numbers start at zero.</p>
+<p>Assume an sRGB-like display curve and estimate relative luminance after reversing OpenCV’s BGR channel order. Sample a central region containing letters and a side region inside the dark fill. The 95th percentile of the first region approximates bright letter interiors. The median of the second approximates the fill.</p>
+<p>The sample rectangles stay fixed while the button moves into position, so the earliest reading includes the cost of that motion.</p>
+<pre><code class="language-python">import cv2 as cv
+import numpy as np
+
+cap = cv.VideoCapture(&quot;Deft-Muse2.mp4&quot;)
+assert cap.isOpened() and cap.get(cv.CAP_PROP_FPS) == 24
+
+def frames():
+    for i in range(216):
+        ok, frame = cap.read()
+        assert ok and frame.shape == (1280, 720, 3)
+        yield i, frame
+    assert not cap.read()[0]
+    cap.release()
+
+def luminance(bgr):
+    rgb = bgr[..., ::-1].astype(np.float64) / 255
+    linear = np.where(rgb &lt;= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
+    return linear @ np.array([.2126, .7152, .0722])
+
+for i, image in frames():
+    if i not in [155, 159, 162, 190, 215]:
+        continue
+    inner = luminance(image[286:337, 275:445])
+    side = luminance(image[297:326, 250:275])
+    light = np.percentile(inner, 95)
+    dark = np.median(side)
+    print(f&quot;{i} | {i/24:.3f}s | light {light:.3f} | fill {dark:.3f} | &quot;
+          f&quot;ratio {(light+.05)/(dark+.05):.1f}&quot;)
+</code></pre>
+<pre><code class="language-text">155 | 6.458s | light 0.424 | fill 0.115 | ratio 2.9
+159 | 6.625s | light 0.869 | fill 0.014 | ratio 14.3
+162 | 6.750s | light 0.917 | fill 0.013 | ratio 15.4
+190 | 7.917s | light 0.925 | fill 0.013 | ratio 15.6
+215 | 8.958s | light 0.922 | fill 0.013 | ratio 15.5
+</code></pre>
+<h2>How to review the fade</h2>
+<p>Compare the first, third and last rows at phone size. Once the button settles, the measured brightness separation is fairly steady in the sampled frames. If a shorter edit ends during the fade, consider bringing the button in earlier.</p>
+<p>This is a sampled pixel ratio from video with an assumed transfer curve. It cannot certify accessibility, measure text recognition or predict clicks. Different color conversions and display pipelines can move the values. Inspect letter edges and apparent size separately.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../picture/shot-change-candidates.html">Where did the two transitions actually land in a nine-second Muse ad? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/shop-button-contrast.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

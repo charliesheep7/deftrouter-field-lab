@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many matched image and video pairs fit a shared wallet? · Deftrouter Field Lab</title><meta name="description" content="In the first example a key limit caps the run at 12 pairs. In the second, protecting funds for another team cuts capacity to eight.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/key-headroom.html"><meta property="og:title" content="How many matched image and video pairs fit a shared wallet?"><meta property="og:description" content="In the first example a key limit caps the run at 12 pairs. In the second, protecting funds for another team cuts capacity to eight."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/key-headroom.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How many matched image and video pairs fit a shared wallet?", "description": "In the first example a key limit caps the run at 12 pairs. In the second, protecting funds for another team cuts capacity to eight.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/key-headroom.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/key-headroom.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>How many matched image and video pairs fit a shared wallet?</h1>
+<p>In the first example a key limit caps the run at 12 pairs. In the second, protecting funds for another team cuts capacity to eight.</p>
+<p>A coordinator wants to start a batch without consuming funds set aside for a second team. An image and its follow-on clip form a pair. Quoting each item against the full balance independently can authorize more work than the pair budget permits.</p>
+<p>Use one 2K Muse Image output and one six-second Muse 2 clip at 720p per pair, without paid references. The examples use hypothetical balances and limits in Credits. The example uses the public conversion of 10 Credits per USD.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from decimal import Decimal as D
+image = D('0.0085')
+video = 6 * D('0.016')
+pair = (image + video) * 10
+
+def capacity(wallet, key_remaining, protected):
+    if wallet is None or key_remaining is None:
+        return 'check balance visibility'
+    usable = min(max(wallet - protected, 0), key_remaining)
+    return int(usable // pair)
+
+print('Credits per pair', pair)
+print('Key binding', capacity(D('35'), D('13'), D('8')))
+print('Wallet reserve binding', capacity(D('17'), D('13'), D('8')))
+print('Unknown wallet', capacity(None, D('13'), D('8')))
+assert capacity(D('35'), D('13'), D('8')) == 12
+assert capacity(D('17'), D('13'), D('8')) == 8
+</code></pre>
+<pre><code class="language-text">Credits per pair 1.0450
+Key binding 12
+Wallet reserve binding 8
+Unknown wallet check balance visibility
+</code></pre>
+<h2>Why a pair matters</h2>
+<p>Keep the uncommitted video portion reserved in the project plan after the still is approved. If separate teams consume the same wallet, record each approval in one place and refresh available funds before the next order. The protected amount is a team preference. This example reserves no actual Credits.</p>
+<p>Treat a missing balance as unknown. A key owner may need to confirm its allowance independently. Refresh the image rate and obtain each exact video quote. Using fresh values is especially important when another job already has a hold.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://deftrouter.com/help#video-budget">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/long-take-shortlist.html">Which models survive a 32-second single-take brief at 1080p? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/key-headroom.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

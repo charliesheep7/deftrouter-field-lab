@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a splash carry the motion while the label stays relatively calm? · Deftrouter Field Lab</title><meta name="description" content="A product opening has two competing jobs. Water should move enough to catch attention, and the viewer should still be able to follow the can. In Deftrouter’s opening shot, the upper…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/picture/where-the-splash-moves.html"><meta property="og:title" content="Can a splash carry the motion while the label stays relatively calm?"><meta property="og:description" content="A product opening has two competing jobs. Water should move enough to catch attention, and the viewer should still be able to follow the can. In Deftrouter’s opening shot, the upper…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/picture/where-the-splash-moves.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Can a splash carry the motion while the label stays relatively calm?", "description": "A product opening has two competing jobs. Water should move enough to catch attention, and the viewer should still be able to follow the can. In Deftrouter’s opening shot, the upper…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/picture/where-the-splash-moves.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/where-the-splash-moves.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#picture">← All guides</a></div>
+<article><div class="label">Visual QA · English</div><h1>Can a splash carry the motion while the label stays relatively calm?</h1>
+<p>A product opening has two competing jobs. Water should move enough to catch attention, and the viewer should still be able to follow the can. In <a href="https://deftrouter.com/tools/product-photo-video-ad#opening">Deftrouter’s opening shot</a>, the upper splash band has a median high-motion value of <strong>15.25 pixels per frame</strong>, versus <strong>1.42</strong> in the central label band.</p>
+<p>This test separates the two regions before reducing the shot to a single motion number.</p>
+<h2>Reproduce the measurement</h2>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">original Deftrouter example MP4</a> as <code>Deft-Muse2.mp4</code> in your working directory. The figures below use Python 3.12, OpenCV 5.0.0 and NumPy 2.2.6. Frame numbers start at zero.</p>
+<p>Take frames 12 through 48, giving 36 adjacent pairs from 0.5 to 2 seconds. Estimate dense Farnebäck optical flow on half-size grayscale images. Multiply displacement by two to express it in original-image pixels.</p>
+<p>For each pair, compute the 90th percentile of motion magnitude inside each hand-selected rectangle. Then take the median and maximum of those 36 values. The rectangles are indexed on the half-size image.</p>
+<pre><code class="language-python">import cv2 as cv
+import numpy as np
+
+cap = cv.VideoCapture(&quot;Deft-Muse2.mp4&quot;)
+assert cap.isOpened() and cap.get(cv.CAP_PROP_FPS) == 24
+
+def frames():
+    for i in range(216):
+        ok, frame = cap.read()
+        assert ok and frame.shape == (1280, 720, 3)
+        yield i, frame
+    assert not cap.read()[0]
+    cap.release()
+
+previous = None
+speeds = []
+for i, image in frames():
+    if not 12 &lt;= i &lt;= 48:
+        continue
+    gray = cv.cvtColor(image, cv.COLOR_BGR2GRAY)
+    small = cv.resize(gray, (360, 640), interpolation=cv.INTER_AREA)
+    if previous is not None:
+        flow = cv.calcOpticalFlowFarneback(previous, small, None,
+                                          0.5, 3, 19, 3, 5, 1.2, 0)
+        motion = np.linalg.norm(flow, axis=2) * 2
+        top = motion[30:120, 55:305]
+        center = motion[255:345, 105:255]
+        speeds.append([np.percentile(top, 90), np.percentile(center, 90)])
+    previous = small
+
+for name, values in zip([&quot;splash band&quot;, &quot;label band&quot;], np.asarray(speeds).T):
+    print(f&quot;{name} | median p90 {np.median(values):.2f} px/frame | &quot;
+          f&quot;peak p90 {np.max(values):.2f}&quot;)
+</code></pre>
+<pre><code class="language-text">splash band | median p90 15.25 px/frame | peak p90 29.46
+label band | median p90 1.42 px/frame | peak p90 4.48
+</code></pre>
+<h2>What the difference suggests</h2>
+<p>The median high-motion statistic in the splash band is about eleven times the central band’s. The largest individual values deserve separate inspection because a single fast movement can cross the packaging.</p>
+<p>Specular water and low-texture surfaces challenge optical flow. The rectangles also include background and do not follow individual droplets or letters. Treat these figures as a way to prioritize review. For a different ad, redraw both regions and inspect the label at normal speed and frame by frame.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../picture/avoid-soft-thumbnail-frames.html">Nine frames to avoid when selecting a product thumbnail →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/picture/where-the-splash-moves.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

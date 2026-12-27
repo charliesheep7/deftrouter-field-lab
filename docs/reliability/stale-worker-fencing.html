@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop an old downloader from overwriting a newer worker’s result · Deftrouter Field Lab</title><meta name="description" content="An archive worker pauses during a network interruption. Its lease expires and a replacement takes over. The first worker later wakes up holding stale data. Both workers can…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/stale-worker-fencing.html"><meta property="og:title" content="Stop an old downloader from overwriting a newer worker’s result"><meta property="og:description" content="An archive worker pauses during a network interruption. Its lease expires and a replacement takes over. The first worker later wakes up holding stale data. Both workers can…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/stale-worker-fencing.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Stop an old downloader from overwriting a newer worker’s result", "description": "An archive worker pauses during a network interruption. Its lease expires and a replacement takes over. The first worker later wakes up holding stale data. Both workers can…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/stale-worker-fencing.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/stale-worker-fencing.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Stop an old downloader from overwriting a newer worker’s result</h1>
+<p>An archive worker pauses during a network interruption. Its lease expires and a replacement takes over. The first worker later wakes up holding stale data. Both workers can successfully read the <a href="https://deftrouter.com/help#download">same Deftrouter video content</a>, but only one should publish the delivery pointer.</p>
+<p>This synthetic offline SQLite lab assigns an increasing generation number to every lease. Workers first stage data under distinct names, then compete to set a single pointer. There are no file transfers or external calls.</p>
+<pre><code class="language-python">import sqlite3
+
+db = sqlite3.connect(&quot;:memory:&quot;)
+db.execute(&quot;CREATE TABLE jobs (name TEXT PRIMARY KEY, epoch INTEGER, path TEXT)&quot;)
+db.execute(&quot;INSERT INTO jobs VALUES ('hero', 0, NULL)&quot;)
+
+def acquire():
+    with db:
+        cursor = db.execute(
+            &quot;UPDATE jobs SET epoch=epoch+1 WHERE name='hero' AND path IS NULL&quot;
+        )
+        if cursor.rowcount != 1:
+            return None
+        return db.execute(&quot;SELECT epoch FROM jobs WHERE name='hero'&quot;).fetchone()[0]
+
+def publish(epoch, path):
+    with db:
+        result = db.execute(
+            &quot;UPDATE jobs SET path=? WHERE name='hero' AND epoch=? AND path IS NULL&quot;,
+            (path, epoch),
+        )
+        return result.rowcount == 1
+
+old = acquire()
+new = acquire()  # An external scheduler has declared the first lease expired.
+outcomes = [publish(old, &quot;take-1.mp4&quot;), publish(new, &quot;take-2.mp4&quot;)]
+assert outcomes == [False, True]
+assert acquire() is None
+assert not publish(old, &quot;take-1.mp4&quot;)
+print(&quot;accepted&quot;, outcomes)
+print(&quot;live pointer&quot;, db.execute(&quot;SELECT path FROM jobs&quot;).fetchone()[0])
+db.close()
+</code></pre>
+<pre><code class="language-text">accepted [False, True]
+live pointer take-2.mp4
+</code></pre>
+<p>A newer claim invalidates the old worker even if the old worker reaches the commit step first. A finished job cannot be claimed again. Store every attempt at a separate immutable location so a rejected worker cannot overwrite the bytes behind the winning pointer.</p>
+<p>This example isolates the final compare-and-set operation. A scheduler must still enforce lease expiry, validate staged files, authorize workers and clean up rejected attempts after a safe retention interval.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/support-card-without-prompts.html">Turn a failed status check into a shareable support note →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/stale-worker-fencing.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

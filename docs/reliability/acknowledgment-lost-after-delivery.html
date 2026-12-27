@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The archive saved a video but its acknowledgment was lost · Deftrouter Field Lab</title><meta name="description" content="A completed Deftrouter video has already been downloaded. The archive service stores it successfully, then the client times out while waiting for the acknowledgment. Replaying the…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/acknowledgment-lost-after-delivery.html"><meta property="og:title" content="The archive saved a video but its acknowledgment was lost"><meta property="og:description" content="A completed Deftrouter video has already been downloaded. The archive service stores it successfully, then the client times out while waiting for the acknowledgment. Replaying the…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/acknowledgment-lost-after-delivery.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "The archive saved a video but its acknowledgment was lost", "description": "A completed Deftrouter video has already been downloaded. The archive service stores it successfully, then the client times out while waiting for the acknowledgment. Replaying the…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/acknowledgment-lost-after-delivery.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/acknowledgment-lost-after-delivery.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>The archive saved a video but its acknowledgment was lost</h1>
+<p>A completed Deftrouter video has already been downloaded. The archive service stores it successfully, then the client times out while waiting for the acknowledgment. Replaying the upload into a new destination can leave two copies with different review links.</p>
+<p>This offline model gives an application-owned destination an idempotent commit operation. The video bytes, delivery ID and failure are synthetic. The <a href="https://deftrouter.com/help#download">Deftrouter content step</a> has already finished before this local protocol starts.</p>
+<pre><code class="language-python">from hashlib import sha256
+
+class Archive:
+    def __init__(self):
+        self.index = {}
+
+    def commit(self, delivery, data, lose_ack=False):
+        signature = sha256(data).hexdigest()
+        prior = self.index.setdefault(delivery, signature)
+        if prior != signature:
+            raise ValueError(&quot;different bytes under the same delivery ID&quot;)
+        if lose_ack:
+            raise TimeoutError(&quot;lost acknowledgment&quot;)
+        return delivery
+
+archive = Archive()
+try:
+    archive.commit(&quot;cut-1&quot;, b&quot;first edit&quot;, lose_ack=True)
+except TimeoutError:
+    print(&quot;client outcome unknown&quot;)
+assert archive.commit(&quot;cut-1&quot;, b&quot;first edit&quot;) == &quot;cut-1&quot;
+assert len(archive.index) == 1
+print(&quot;archive entries&quot;, len(archive.index))
+try:
+    archive.commit(&quot;cut-1&quot;, b&quot;revised edit&quot;)
+except ValueError as error:
+    print(error)
+else:
+    raise AssertionError(&quot;conflicting version accepted&quot;)
+</code></pre>
+<pre><code class="language-text">client outcome unknown
+archive entries 1
+different bytes under the same delivery ID
+</code></pre>
+<p>The model stores only fingerprints so repeated delivery of the same payload is easy to observe. A revised edit needs its own versioned destination. A real archive must commit the actual object and a durable index with an atomic uniqueness check, then acknowledge success.</p>
+<p>Only apply this retry to a destination that guarantees those semantics. It confers no permission to retry a generation. Those two operations have separate identifiers and costs.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/bounded-polling-handoff.html">How to leave a serverless worker before its timeout →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/acknowledgment-lost-after-delivery.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

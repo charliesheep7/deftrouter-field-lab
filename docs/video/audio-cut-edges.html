@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will an ad loop click or simply restart too abruptly? · Deftrouter Field Lab</title><meta name="description" content="In the Deftrouter sample, the jump from the last decoded sample back to the first is smaller than the median adjacent change in each channel. Yet the opening quarter-second carries…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/video/audio-cut-edges.html"><meta property="og:title" content="Will an ad loop click or simply restart too abruptly?"><meta property="og:description" content="In the Deftrouter sample, the jump from the last decoded sample back to the first is smaller than the median adjacent change in each channel. Yet the opening quarter-second carries…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/video/audio-cut-edges.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Will an ad loop click or simply restart too abruptly?", "description": "In the Deftrouter sample, the jump from the last decoded sample back to the first is smaller than the median adjacent change in each channel. Yet the opening quarter-second carries…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/video/audio-cut-edges.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/audio-cut-edges.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#video">← All guides</a></div>
+<article><div class="label">Media delivery · English</div><h1>Will an ad loop click or simply restart too abruptly?</h1>
+<p>In the Deftrouter sample, the jump from the last decoded sample back to the first is smaller than the median adjacent change in each channel. Yet the opening quarter-second carries 27.5 dB more average energy than the closing quarter-second. A loop can draw attention even with a small sample discontinuity.</p>
+<p>For a looping display, test two different time scales. Compare the sample jump across the seam with all the internal steps in that channel. Then calculate stereo RMS over the first and last 10, 50 and 250 milliseconds. A full-scale constant signal would read 0 dBFS in this convention.</p>
+<p><em>Measured 2026-12-27 UTC · Python 3.12.6 and FFmpeg 9.0.2</em></p>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<pre><code class="language-python">import array, math, subprocess, sys
+
+pcm = subprocess.check_output([
+    &quot;ffmpeg&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-i&quot;, &quot;Deft-Muse2.mp4&quot;,
+    &quot;-map&quot;, &quot;0:a:0&quot;, &quot;-f&quot;, &quot;f32le&quot;, &quot;-&quot;
+])
+samples = array.array(&quot;f&quot;, pcm)
+if sys.byteorder != &quot;little&quot;:
+    samples.byteswap()
+assert len(samples) == 2 * 48000 * 9
+def energy(x):
+    return 10 * math.log10(max(1e-12, sum(y*y for y in x)/len(x)))
+for ms in (10, 50, 250):
+    count = 2 * 48 * ms
+    head = energy(samples[:count])
+    tail = energy(samples[-count:])
+    print(f&quot;{ms} ms | start {head:.1f} | end {tail:.1f} dBFS RMS&quot;)
+for index, name in enumerate((&quot;left&quot;, &quot;right&quot;)):
+    x = samples[index::2]
+    jump = abs(x[-1] - x[0])
+    ranks = sum(abs(b-a) &lt;= jump for a,b in zip(x,x[1:]))
+    print(f&quot;{name} | wrap step {jump:.5f} | percentile {100*ranks/(len(x)-1):.2f}&quot;)
+</code></pre>
+<pre><code class="language-text">10 ms | start -65.1 | end -54.7 dBFS RMS
+50 ms | start -46.7 | end -52.0 dBFS RMS
+250 ms | start -22.3 | end -49.8 dBFS RMS
+left | wrap step 0.00109 | percentile 45.86
+right | wrap step 0.00119 | percentile 48.07
+</code></pre>
+<h2>Choosing a loop review</h2>
+<p>Start by playing the final half-second and the first half-second together. Listen for a sudden return of energy as well as a short click. A quiet opening 10 ms followed by a much louder 250 ms window makes that longer check especially useful here.</p>
+<p>The step percentile ranks a single jump against this clip’s own sample differences. It cannot prove that a click is inaudible. Player gaps, additional encoding and a display’s speakers can all affect what the audience hears. Test repeated playback on the actual display.</p>
+<p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://ffmpeg.org/ffmpeg.html">FFmpeg decoding</a> · <a href="https://docs.python.org/3/library/array.html">Python typed arrays</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../video/audio-loudness-margin.html">Can a simple gain change meet this ad’s loudness brief? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/audio-cut-edges.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

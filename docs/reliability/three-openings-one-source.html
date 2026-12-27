@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive one Muse render and three exports without losing their lineage · Deftrouter Field Lab</title><meta name="description" content="An editor makes three clips from one rendered product shot. In the delivery folder, all three have the same product name and duration. Counting files as generations inflates the…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/three-openings-one-source.html"><meta property="og:title" content="Archive one Muse render and three exports without losing their lineage"><meta property="og:description" content="An editor makes three clips from one rendered product shot. In the delivery folder, all three have the same product name and duration. Counting files as generations inflates the…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/three-openings-one-source.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Archive one Muse render and three exports without losing their lineage", "description": "An editor makes three clips from one rendered product shot. In the delivery folder, all three have the same product name and duration. Counting files as generations inflates the…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/three-openings-one-source.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/three-openings-one-source.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Archive one Muse render and three exports without losing their lineage</h1>
+<p>An editor makes three clips from one rendered product shot. In the delivery folder, all three have the same product name and duration. Counting files as generations inflates the production report. Counting only generation IDs hides two deliverables.</p>
+<p>The <a href="https://deftrouter.com/tools/product-photo-video-ad#opening-test">Deftrouter opening comparison</a> demonstrates changing the text layer over shared footage. This offline manifest uses synthetic labels and filenames to preserve that distinction through a handoff.</p>
+<pre><code class="language-python">from collections import defaultdict
+
+# Local delivery ID, render receipt, text revision, destination name.
+rows = [
+    (&quot;ad-1&quot;, &quot;source-1&quot;, &quot;A&quot;, &quot;deft-a.mp4&quot;),
+    (&quot;ad-2&quot;, &quot;source-1&quot;, &quot;B&quot;, &quot;deft-b.mp4&quot;),
+    (&quot;ad-3&quot;, &quot;source-1&quot;, &quot;C&quot;, &quot;deft-c.mp4&quot;),
+    (&quot;ad-2&quot;, &quot;source-1&quot;, &quot;B&quot;, &quot;deft-b.mp4&quot;),
+]
+
+def catalog(entries):
+    by_id, by_file = {}, {}
+    sources = defaultdict(set)
+    for item, receipt, revision, name in entries:
+        record = (receipt, revision, name)
+        if by_id.setdefault(item, record) != record:
+            raise ValueError(&quot;delivery identity conflict&quot;)
+        if by_file.setdefault(name.casefold(), item) != item:
+            raise ValueError(&quot;destination collision&quot;)
+        sources[receipt].add(item)
+    return len(sources), len(by_id), sources
+
+renders, exports, lineage = catalog(rows)
+assert (renders, exports) == (1, 3)
+assert lineage[&quot;source-1&quot;] == {&quot;ad-1&quot;, &quot;ad-2&quot;, &quot;ad-3&quot;}
+print(&quot;source receipts&quot;, renders, &quot;distinct exports&quot;, exports)
+try:
+    catalog(rows + [(&quot;ad-4&quot;, &quot;source-2&quot;, &quot;D&quot;, &quot;DEFT-A.mp4&quot;)])
+except ValueError as error:
+    print(error)
+else:
+    raise AssertionError(&quot;collision missed&quot;)
+</code></pre>
+<pre><code class="language-text">source receipts 1 distinct exports 3
+destination collision
+</code></pre>
+<p>The duplicate spreadsheet row has no effect. A distinct delivery trying to overwrite the same name triggers review, including on a case-insensitive filesystem.</p>
+<p>Use durable local receipt references in a shared manifest and keep the full task mapping private. The source count measures distinct linked renders. Failed attempts, billed retakes and refunds require their own usage reconciliation.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/upload-silence-audit.html">Why did a short upload stall while a longer one finished? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/three-openings-one-source.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

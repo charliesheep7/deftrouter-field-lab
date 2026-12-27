@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why did a short upload stall while a longer one finished? · Deftrouter Field Lab</title><meta name="description" content="A video upload takes four minutes. Another takes just over two. The second has a long stretch without any new bytes. A dashboard that records only total duration cannot explain the…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/upload-silence-audit.html"><meta property="og:title" content="Why did a short upload stall while a longer one finished?"><meta property="og:description" content="A video upload takes four minutes. Another takes just over two. The second has a long stretch without any new bytes. A dashboard that records only total duration cannot explain the…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/upload-silence-audit.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Why did a short upload stall while a longer one finished?", "description": "A video upload takes four minutes. Another takes just over two. The second has a long stretch without any new bytes. A dashboard that records only total duration cannot explain the…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/upload-silence-audit.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/upload-silence-audit.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Why did a short upload stall while a longer one finished?</h1>
+<p>A video upload takes four minutes. Another takes just over two. The second has a long stretch without any new bytes. A dashboard that records only total duration cannot explain the difference.</p>
+<p>The <a href="https://deftrouter.com/help#formats">Deftrouter upload reference</a> describes a two-minute idle timeout. Use synthetic write observations offline to build an early warning at 90 seconds. The warning threshold belongs to this client.</p>
+<pre><code class="language-python">def gaps(events, now):
+    last_time = progress_time = 0
+    previous = 0
+    intervals = []
+    for at, sent in events:
+        if not last_time &lt;= at &lt;= now or sent &lt; previous:
+            raise ValueError(&quot;nonmonotonic observation&quot;)
+        last_time = at
+        if sent &gt; previous:
+            intervals.append((progress_time, at))
+            progress_time = at
+            previous = sent
+    intervals.append((progress_time, now))
+    return max(intervals, key=lambda pair: pair[1] - pair[0])
+
+runs = {
+    &quot;steady&quot;: ([(45, 100), (90, 200), (145, 300), (195, 400), (240, 500)], 240),
+    &quot;stuck&quot;: ([(5, 100), (45, 100), (90, 100), (120, 100)], 131),
+}
+for label, (trace, elapsed) in runs.items():
+    start, end = gaps(trace, elapsed)
+    print(label, end - start, &quot;seconds without progress&quot;, &quot;warn&quot; if end - start &gt;= 90 else &quot;OK&quot;)
+
+assert gaps(*runs[&quot;steady&quot;]) == (90, 145)
+assert gaps(*runs[&quot;stuck&quot;]) == (5, 131)
+assert gaps([], 20) == (0, 20)
+</code></pre>
+<pre><code class="language-text">steady 55 seconds without progress OK
+stuck 126 seconds without progress warn
+</code></pre>
+<p>Repeated callbacks reporting the same counter do not reset the timer. The stalled run has 126 seconds of silence despite four progress reports.</p>
+<p>A local socket write can reach a proxy buffer before it reaches the service. These observations locate a problem worth investigating. They cannot identify the hop that timed out. Keep upload recovery separate from any paid video request.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/validate-a-206-body.html">A 206 response can still corrupt the end of an MP4 →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/upload-silence-audit.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

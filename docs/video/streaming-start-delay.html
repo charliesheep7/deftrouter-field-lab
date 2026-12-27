@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why a 7 Mb/s connection can stall on a 6.83 Mb/s MP4 · Deftrouter Field Lab</title><meta name="description" content="This nine-second Deftrouter clip averages 6.83 Mb/s including the container. On a simulated constant 7 Mb/s connection, starting playback immediately misses a packet deadline. The…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/video/streaming-start-delay.html"><meta property="og:title" content="Why a 7 Mb/s connection can stall on a 6.83 Mb/s MP4"><meta property="og:description" content="This nine-second Deftrouter clip averages 6.83 Mb/s including the container. On a simulated constant 7 Mb/s connection, starting playback immediately misses a packet deadline. The…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/video/streaming-start-delay.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Why a 7 Mb/s connection can stall on a 6.83 Mb/s MP4", "description": "This nine-second Deftrouter clip averages 6.83 Mb/s including the container. On a simulated constant 7 Mb/s connection, starting playback immediately misses a packet deadline. The…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/video/streaming-start-delay.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/streaming-start-delay.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#video">← All guides</a></div>
+<article><div class="label">Media delivery · English</div><h1>Why a 7 Mb/s connection can stall on a 6.83 Mb/s MP4</h1>
+<p>This nine-second Deftrouter clip averages 6.83 Mb/s including the container. On a simulated constant 7 Mb/s connection, starting playback immediately misses a packet deadline. The simplified model needs about 1.276 seconds of data in advance.</p>
+<p>For each audio and video packet, find its last byte in a sequential download and the time it must reach the decoder. Subtract the decode timestamp from the transfer time. The largest positive difference sets the minimum startup buffer under these assumptions. Treat negative decode timestamps as due at playback start.</p>
+<p><em>Measured 2026-12-27 UTC · Python 3.12.6 and ffprobe 9.0.2</em></p>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<pre><code class="language-python">import subprocess, json
+from fractions import Fraction
+
+d = json.loads(subprocess.check_output([
+    &quot;ffprobe&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-of&quot;, &quot;json&quot;, &quot;-show_entries&quot;,
+    &quot;stream=index,time_base:packet=stream_index,dts,pos,size&quot;,
+    &quot;Deft-Muse2.mp4&quot;
+]))
+tick = {s[&quot;index&quot;]: Fraction(s[&quot;time_base&quot;]) for s in d[&quot;streams&quot;]}
+need = {}
+for p in d[&quot;packets&quot;]:
+    t = max(0, p[&quot;dts&quot;] * tick[p[&quot;stream_index&quot;]])
+    end = int(p[&quot;pos&quot;]) + int(p[&quot;size&quot;])
+    need[t] = max(need.get(t, 0), end)
+assert min(need) == 0 and max(need.values()) == 7_689_042
+for mbps in (4, 7, 10):
+    bps = mbps * 1_000_000
+    # A prefix ending at byte count n takes 8*n/bps seconds.
+    lag, when = max((8 * n / bps - float(t), t) for t, n in need.items())
+    delay = max(lag, 0)
+    assert all(8*n &lt;= (delay + float(t) + 1e-8) * bps for t,n in need.items())
+    print(f&quot;{mbps} Mb/s | delay {delay:.3f} s | binding deadline {float(when):.3f} s&quot;)
+</code></pre>
+<pre><code class="language-text">4 Mb/s | delay 7.205 s | binding deadline 7.147 s
+7 Mb/s | delay 1.276 s | binding deadline 4.075 s
+10 Mb/s | delay 0.272 s | binding deadline 1.003 s
+</code></pre>
+<h2>Where the buffer matters</h2>
+<p>At 7 Mb/s the tightest deadline comes about 4.075 seconds into playback. Even a player that fetches the first frame quickly can run out of bytes there. If your design calls for a subsecond start, compare a smaller preview encode with the full master at that point.</p>
+<p>These delays come from a simulation. The calculation assumes a cold sequential fetch at constant payload speed, instant decoding and no latency or jitter. A browser that waits for the whole file will have a different startup time. Verify with throttled playback on the target device.</p>
+<p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://ffmpeg.org/ffprobe.html">ffprobe packet positions and timestamps</a> · <a href="https://docs.python.org/3/library/fractions.html">Python rational arithmetic</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../video/timeline-aac-cut-grid.html">Can you cut both tracks exactly four seconds into an MP4? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/streaming-start-delay.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

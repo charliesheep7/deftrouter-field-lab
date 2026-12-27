@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A partial MP4 survived a reboot. Which bytes should the client request? · Deftrouter Field Lab</title><meta name="description" content="A staging folder contains the first 512 KiB of a video. Before sending a Range header, establish that the partial belongs to this exact task and the content endpoint supports byte…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/plan-a-range-request.html"><meta property="og:title" content="A partial MP4 survived a reboot. Which bytes should the client request?"><meta property="og:description" content="A staging folder contains the first 512 KiB of a video. Before sending a Range header, establish that the partial belongs to this exact task and the content endpoint supports byte…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/plan-a-range-request.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "A partial MP4 survived a reboot. Which bytes should the client request?", "description": "A staging folder contains the first 512 KiB of a video. Before sending a Range header, establish that the partial belongs to this exact task and the content endpoint supports byte…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/plan-a-range-request.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/plan-a-range-request.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>A partial MP4 survived a reboot. Which bytes should the client request?</h1>
+<p>A staging folder contains the first 512 KiB of a video. Before sending a Range header, establish that the partial belongs to this exact task and the content endpoint supports byte ranges.</p>
+<p><a href="https://deftrouter.com/help#download">Deftrouter’s recovery instructions</a> begin with HEAD on the same content URL. This offline planner uses synthetic response headers. It deliberately prefers a fresh download when the remote size is unknown.</p>
+<pre><code class="language-python">def next_read(stored_job, job, stored_size, heads):
+    if stored_job != job or stored_size &lt; 0:
+        return &quot;isolate partial&quot;
+    headers = {k.lower(): v.strip() for k, v in heads.items()}
+    value = headers.get(&quot;content-length&quot;, &quot;&quot;)
+    if not value.isascii() or not value.isdecimal() or int(value) &lt;= 0:
+        return &quot;fresh GET&quot;
+    length = int(value)
+    if stored_size &gt; length:
+        return &quot;isolate partial&quot;
+    if stored_size == length:
+        return &quot;verify existing file&quot;
+    units = {x.strip().lower() for x in headers.get(&quot;accept-ranges&quot;, &quot;&quot;).split(&quot;,&quot;)}
+    if stored_size and &quot;bytes&quot; in units:
+        return f&quot;Range: bytes={stored_size}-&quot;
+    return &quot;fresh GET&quot;
+
+head = {&quot;Accept-Ranges&quot;: &quot;bytes&quot;, &quot;Content-Length&quot;: &quot;1048576&quot;}
+plans = [next_read(&quot;A&quot;, &quot;A&quot;, size, head) for size in [0, 524288, 1048576, 1048577]]
+assert plans[1] == &quot;Range: bytes=524288-&quot;
+assert next_read(&quot;B&quot;, &quot;A&quot;, 2, head) == &quot;isolate partial&quot;
+assert next_read(&quot;A&quot;, &quot;A&quot;, 2, {&quot;Content-Length&quot;: &quot;8&quot;}) == &quot;fresh GET&quot;
+print(*plans, sep=&quot;\n&quot;)
+</code></pre>
+<pre><code class="language-text">fresh GET
+Range: bytes=524288-
+verify existing file
+isolate partial
+</code></pre>
+<p>A 524,288-byte partial ends at zero-based index 524,287. Resume at the next index. A file of exactly the advertised length still needs integrity checks and a matching receipt.</p>
+<p>Only run this planner after an authorized, successful HEAD response for the same resource. Preserve the partial until the following GET has been validated. A fresh GET here refers to retrieving an existing video.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/prove-recovery-read-only.html">Prove that a retry path cannot start another generation →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/plan-a-range-request.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

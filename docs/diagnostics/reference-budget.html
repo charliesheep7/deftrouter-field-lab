@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When do reused Seedream references cost more than the output? · Deftrouter Field Lab</title><meta name="description" content="With three references on every 1.5K output, the 120-image example allocates USD 2.70 to references and USD 2.28 to output images.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/reference-budget.html"><meta property="og:title" content="When do reused Seedream references cost more than the output?"><meta property="og:description" content="With three references on every 1.5K output, the 120-image example allocates USD 2.70 to references and USD 2.28 to output images."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/reference-budget.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "When do reused Seedream references cost more than the output?", "description": "With three references on every 1.5K output, the 120-image example allocates USD 2.70 to references and USD 2.28 to output images.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/reference-budget.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/reference-budget.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>When do reused Seedream references cost more than the output?</h1>
+<p>With three references on every 1.5K output, the 120-image example allocates USD 2.70 to references and USD 2.28 to output images.</p>
+<p>A merchandising team has one approved set of reference images and 120 color variants. Uploading the set once simplifies operations. Each use of a reference still contributes to the Seedream 5.5 image estimate.</p>
+<p>Compute the first whole number of references whose combined cost exceeds the output charge for each tier. Then price a 1.5K batch with three references per output. The model-specific schedule below separates the price of one image from the price of one reference.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from decimal import Decimal as D
+base = {'1.5K': D('0.019'),
+ '1K': D('0.019'),
+ '2K': D('0.0425'),
+ '4K': D('0.074')}
+fee = D('0.0075')
+for tier, output in sorted(base.items()):
+    count = int(output // fee) + 1
+    assert (count-1)*fee &lt;= output &lt; count*fee
+    print(tier, 'first count above base', count)
+items, refs = 120, 3
+images = items * base['1.5K']
+references = items * refs * fee
+print('Outputs USD', images)
+print('References USD', references)
+print('Combined USD', images + references)
+assert references &gt; images
+</code></pre>
+<pre><code class="language-text">1.5K first count above base 3
+1K first count above base 3
+2K first count above base 6
+4K first count above base 10
+Outputs USD 2.280
+References USD 2.7000
+Combined USD 4.9800
+</code></pre>
+<h2>What a procurement sheet should show</h2>
+<p>The 1.5K batch spends more on its three references per request than on the outputs themselves. Run an approved small comparison with and without a redundant angle. Check label accuracy and color consistency before removing a reference from the entire batch.</p>
+<p>The threshold calculation answers a cost question only. It does not authorize any reference count beyond the model’s limits. Check the current reference fee, supported count and output rate before spending. Other image models can have different rules.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://deftrouter.com/help#seedream-5-5/pricing">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/reference-crossover.html">When the lower Seedance unit rate produces the higher estimate →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/reference-budget.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

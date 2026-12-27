@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thirty-six ad exports from eight products. Which edits actually need generation? · Deftrouter Field Lab</title><meta name="description" content="The example needs ten distinct shots for 36 exports. The creative choices that drive the count are the two additional demonstrations.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/creative-change-graph.html"><meta property="og:title" content="Thirty-six ad exports from eight products. Which edits actually need generation?"><meta property="og:description" content="The example needs ten distinct shots for 36 exports. The creative choices that drive the count are the two additional demonstrations."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/creative-change-graph.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Thirty-six ad exports from eight products. Which edits actually need generation?", "description": "The example needs ten distinct shots for 36 exports. The creative choices that drive the count are the two additional demonstrations.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/creative-change-graph.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/creative-change-graph.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>Thirty-six ad exports from eight products. Which edits actually need generation?</h1>
+<p>The example needs ten distinct shots for 36 exports. The creative choices that drive the count are the two additional demonstrations.</p>
+<p>A team has eight products. Each gets three English hooks. Four products also get three Korean hooks, using the same footage. Two products need an additional physical demonstration clip. Build a work order that separates copy decisions from the footage a model has to make.</p>
+<p>The planning assumption is one approved nine-second Muse 2 shot per product and one additional nine-second shot for each demonstration. A local editor combines the shots and overlays copy. The Deftrouter ad example shows how to test three opening lines against one background.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from decimal import Decimal as D
+work = []
+for sku in range(1, 9):
+    languages = ['en', 'ko'] if sku &lt;= 4 else ['en']
+    footage = [(sku, 'main')]
+    if sku in (2, 6):
+        footage.append((sku, 'demo'))
+    for language in languages:
+        for hook in 'ABC':
+            work.append((sku, language, hook, tuple(footage)))
+
+clips = {key for row in work for key in row[3]}
+unit = 9 * D('0.016')
+print('Exports', len(work), 'distinct shots', len(clips))
+print('Estimated generation USD', unit * len(clips))
+print('USD per export', unit * len(clips) / len(work))
+assert len(work) == 36 and len(clips) == 10
+</code></pre>
+<pre><code class="language-text">Exports 36 distinct shots 10
+Estimated generation USD 1.440
+USD per export 0.040
+</code></pre>
+<h2>What to send to production</h2>
+<p>Send the editor ten shot IDs and a 36-row export manifest. If the Korean variant changes the package artwork or shows different product handling, add that difference to the shot key. The footage can only be shared when the actual visuals and sound match.</p>
+<p>The <a href="https://deftrouter.com/tools/product-photo-video-ad#reuse">browser editor</a> works on one product at a time. This script models a production plan, with final assembly in editing software. It performs no batch rendering. Review fresh quotes for every unique shot. Localization, editing, rights and retakes remain separate expenses.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://deftrouter.com/tools/product-photo-video-ad#opening-test">Opening layer comparison</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/default-is-not-a-resolution.html">What should a resolution picker show for a model with an empty list? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/creative-change-graph.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

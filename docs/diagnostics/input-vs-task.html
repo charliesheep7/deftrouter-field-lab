@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why accepting a video input can mislead an editor · Deftrouter Field Lab</title><meta name="description" content="Ten of the 17 video models list a video input. Only two of those ten explicitly advertise the edit task.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/input-vs-task.html"><meta property="og:title" content="Why accepting a video input can mislead an editor"><meta property="og:description" content="Ten of the 17 video models list a video input. Only two of those ten explicitly advertise the edit task."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/input-vs-task.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Why accepting a video input can mislead an editor", "description": "Ten of the 17 video models list a video input. Only two of those ten explicitly advertise the edit task.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/input-vs-task.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/input-vs-task.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>Why accepting a video input can mislead an editor</h1>
+<p>Ten of the 17 video models list a video input. Only two of those ten explicitly advertise the edit task.</p>
+<p>Your product has three buttons. “Use as motion reference” generates a fresh clip, “Replace the background” edits existing material and “Continue the action” extends a source. Matching everything on the presence of a video input routes some customers to the wrong task.</p>
+<p>The first filter selected every video entry listing <code>video_url</code> as a reference type. Each value below is that model’s separate <code>supported_tasks</code> array. Compare the shortlist produced by a naive file picker with an explicit task lookup.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">tasks = {'google-gemini-omni-1.2-flash': ['generate', 'edit', 'extend'],
+ 'happywan-video': ['generate', 'extend'],
+ 'magi-2': ['generate'],
+ 'muse-video-2': ['generate', 'edit', 'extend'],
+ 'seedance-2.0': ['generate'],
+ 'seedance-2.0-fast': ['generate'],
+ 'seedance-2.0-mini': ['generate'],
+ 'seedance-2.5': ['generate', 'extend'],
+ 'wan-3.0': ['generate'],
+ 'wan-3.0-prime': ['generate']}
+video_inputs = set(tasks)
+can_edit = {model for model, modes in tasks.items() if 'edit' in modes}
+can_extend = {model for model, modes in tasks.items() if 'extend' in modes}
+print('Video input records', len(video_inputs))
+print('Edit candidates', sorted(can_edit))
+print('Extension without edit', sorted(can_extend - can_edit))
+print('False positives for edit', len(video_inputs - can_edit))
+assert 'magi-2' in video_inputs - can_edit
+assert 'seedance-2.5' in can_extend - can_edit
+assert 'muse-video-2' in can_edit &amp; can_extend
+</code></pre>
+<pre><code class="language-text">Video input records 10
+Edit candidates ['google-gemini-omni-1.2-flash', 'muse-video-2']
+Extension without edit ['happywan-video', 'seedance-2.5']
+False positives for edit 8
+</code></pre>
+<h2>What to show in the interface</h2>
+<p>Keep the chosen verb in the project file. If the user changes models, show which verb would be lost before switching. An uploaded reference and an extension parent can require different identifiers even when the source footage is identical.</p>
+<p>This audit checks the model-level task list. It cannot establish that an editor can perform a particular background replacement or accept the user’s clip. Check the model-specific source contract and request a new quote with the actual mode.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/videos/models">Deftrouter video capabilities</a> · <a href="https://deftrouter.com/help#muse-video-2">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/key-headroom.html">How many matched image and video pairs fit a shared wallet? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/input-vs-task.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

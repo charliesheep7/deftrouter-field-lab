@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convert Retry-After into one deadline for a video status read · Deftrouter Field Lab</title><meta name="description" content="An operations dashboard polls a queued task every ten seconds. A temporary response arrives with a longer wait. Some gateways express that wait as seconds, others as an HTTP date.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/retry-after-poll-clock.html"><meta property="og:title" content="Convert Retry-After into one deadline for a video status read"><meta property="og:description" content="An operations dashboard polls a queued task every ten seconds. A temporary response arrives with a longer wait. Some gateways express that wait as seconds, others as an HTTP date."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/retry-after-poll-clock.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Convert Retry-After into one deadline for a video status read", "description": "An operations dashboard polls a queued task every ten seconds. A temporary response arrives with a longer wait. Some gateways express that wait as seconds, others as an HTTP date.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/retry-after-poll-clock.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/retry-after-poll-clock.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Convert Retry-After into one deadline for a video status read</h1>
+<p>An operations dashboard polls a queued task every ten seconds. A temporary response arrives with a longer wait. Some gateways express that wait as seconds, others as an HTTP date.</p>
+<p>The <a href="https://deftrouter.com/help#common-errors">Deftrouter error guide</a> calls for respecting <code>Retry-After</code> on temporary read errors. This offline function computes the next eligible time for the same GET. All response times are synthetic.</p>
+<pre><code class="language-python">from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+
+def delay(value, now, baseline=10):
+    if value is None:
+        return baseline
+    token = value.strip()
+    if token.isascii() and token.isdecimal():
+        return max(baseline, int(token))
+    try:
+        stamp = parsedate_to_datetime(token)
+        if stamp.tzinfo is None:
+            return None
+        from math import ceil
+        return max(baseline, ceil((stamp - now).total_seconds()))
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+now = datetime(2026, 1, 1, 12, 0, 0, 250000, tzinfo=timezone.utc)
+headers = [None, &quot;3&quot;, &quot;37&quot;, &quot;Thu, 01 Jan 2026 12:00:25 GMT&quot;, &quot;later&quot;]
+waits = [delay(v, now) for v in headers]
+assert waits == [10, 10, 37, 25, None]
+for header, seconds in zip(headers, waits):
+    print(header, &quot;→&quot;, &quot;review&quot; if seconds is None else f&quot;{seconds}s&quot;)
+</code></pre>
+<pre><code class="language-text">None → 10s
+3 → 10s
+37 → 37s
+Thu, 01 Jan 2026 12:00:25 GMT → 25s
+later → review
+</code></pre>
+<p>The absolute date is 24.75 seconds away. Rounding up avoids an early request. A shorter hint retains the normal polling cadence. This client holds malformed hints for review.</p>
+<p>Convert the chosen delay to a monotonic timer after interpreting the date. A long wait may exceed the local worker’s lifetime, in which case save the deadline with the task for the next worker. Keep this helper off all generation paths.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/same-json-different-bytes.html">A JSON formatter changed the request after a disconnect →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/retry-after-poll-clock.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can three fixed-duration clips fill a 23-second slot exactly? · Deftrouter Field Lab</title><meta name="description" content="Five, eight and ten seconds meet the target with two cuts. At the snapshot rates, the three clips total an estimated USD 0.997 before editing.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/exact-length-cut.html"><meta property="og:title" content="Can three fixed-duration clips fill a 23-second slot exactly?"><meta property="og:description" content="Five, eight and ten seconds meet the target with two cuts. At the snapshot rates, the three clips total an estimated USD 0.997 before editing."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/exact-length-cut.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Can three fixed-duration clips fill a 23-second slot exactly?", "description": "Five, eight and ten seconds meet the target with two cuts. At the snapshot rates, the three clips total an estimated USD 0.997 before editing.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/diagnostics/exact-length-cut.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/exact-length-cut.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#diagnostics">← All guides</a></div>
+<article><div class="label">Pricing & models · English</div><h1>Can three fixed-duration clips fill a 23-second slot exactly?</h1>
+<p>Five, eight and ten seconds meet the target with two cuts. At the snapshot rates, the three clips total an estimated USD 0.997 before editing.</p>
+<p>An editor has a 23-second sponsor slot and two approved source models. The first offers 5 or 10 seconds. The second offers exactly 8. A validator that checks only minimum and maximum would admit unsupported lengths such as 7 seconds.</p>
+<p>Use a small search to minimize cuts, then cost. This planning exercise permits mixing source models and assumes hard cuts without transitions. The Veo figure uses 720p and the Kling figure uses its default tier.</p>
+<p><em>Offline example · Python 3.9+ · Deftrouter public snapshot from 2026-12-27 UTC</em></p>
+<pre><code class="language-python">from itertools import combinations_with_replacement
+from decimal import Decimal as D
+options = {'google-veo-3.1-lite': ([8], D('0.044')),
+ 'kling-2.6': ([5, 10], D('0.043'))}
+shots = [(model, sec, sec * rate)
+         for model, (lengths, rate) in options.items() for sec in lengths]
+candidates = []
+for count in range(1, 5):
+    for plan in combinations_with_replacement(shots, count):
+        if sum(sec for sec_model, sec, usd in plan) == 23:
+            candidates.append((count, sum(row[2] for row in plan), plan))
+count, price, selected = min(candidates)
+assert count == 3 and sorted(row[1] for row in selected) == [5, 8, 10]
+for model, sec, amount in selected:
+    print(model, sec, 's', amount, 'USD')
+print('Estimated total', price, 'USD')
+</code></pre>
+<pre><code class="language-text">google-veo-3.1-lite 8 s 0.352 USD
+kling-2.6 5 s 0.215 USD
+kling-2.6 10 s 0.430 USD
+Estimated total 0.997 USD
+</code></pre>
+<h2>Turn the result into an edit list</h2>
+<p>Five seconds can introduce the problem, ten can demonstrate a solution and eight can hold the offer. Reorder the cuts after reviewing continuity. A dissolve that overlaps two clips would shorten the assembled timeline, so reserve extra handles or use a hard cut.</p>
+<p>The search matches time only. Check dimensions, audio and whether your account can use both models. Request individual quotes for the three jobs. If mixing models breaks your style guide, retain the original single-model constraint and plan a trim.</p>
+<p><strong>Sources</strong> · <a href="https://api.deftrouter.com/v1/videos/models">Deftrouter video capabilities</a> · <a href="https://api.deftrouter.com/v1/pricing">Deftrouter price feed</a> · <a href="https://deftrouter.com/help#quote">Deftrouter guide</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../diagnostics/flux-missing-tier.html">A missing 4 MP fast price can silently break an image configurator →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/diagnostics/exact-length-cut.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

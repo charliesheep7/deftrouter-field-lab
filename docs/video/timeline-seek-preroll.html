@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much work does a thumbnail seek require? · Deftrouter Field Lab</title><meta name="description" content="At 1.000 seconds a thumbnail worker can start on the requested keyframe in the Deftrouter clip. At 1.950 seconds the nearest earlier keyframe starts a sequence of 23 video packets…">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-seek-preroll.html"><meta property="og:title" content="How much work does a thumbnail seek require?"><meta property="og:description" content="At 1.000 seconds a thumbnail worker can start on the requested keyframe in the Deftrouter clip. At 1.950 seconds the nearest earlier keyframe starts a sequence of 23 video packets…"><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-seek-preroll.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How much work does a thumbnail seek require?", "description": "At 1.000 seconds a thumbnail worker can start on the requested keyframe in the Deftrouter clip. At 1.950 seconds the nearest earlier keyframe starts a sequence of 23 video packets…", "url": "https://charliesheep7.github.io/deftrouter-field-lab/video/timeline-seek-preroll.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/timeline-seek-preroll.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#video">← All guides</a></div>
+<article><div class="label">Media delivery · English</div><h1>How much work does a thumbnail seek require?</h1>
+<p>At 1.000 seconds a thumbnail worker can start on the requested keyframe in the Deftrouter clip. At 1.950 seconds the nearest earlier keyframe starts a sequence of 23 video packets totaling 935,767 bytes. A small change in preview time can change the work substantially.</p>
+<p>For a storyboard service, estimate how much compressed video lies between a useful entry point and the frame visible at a given time. This example verifies that the sample’s decode and presentation timestamps match, then locates the previous keyframe for each request.</p>
+<p><em>Measured 2026-12-27 UTC · Python 3.12.6 and ffprobe 9.0.2</em></p>
+<p>Save the <a href="https://deftrouter.com/tools/product-photo-video-ad/review/Deft-Muse2.mp4">public review clip</a> as <code>Deft-Muse2.mp4</code> and run this script in the same folder.</p>
+<pre><code class="language-python">from bisect import bisect_right
+from fractions import Fraction
+import json, subprocess
+
+d = json.loads(subprocess.check_output([
+    &quot;ffprobe&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-of&quot;, &quot;json&quot;, &quot;-select_streams&quot;, &quot;v:0&quot;,
+    &quot;-show_entries&quot;, &quot;packet=pts,dts,flags,size:stream=time_base&quot;, &quot;Deft-Muse2.mp4&quot;
+]))
+p = d[&quot;packets&quot;]
+tick = Fraction(d[&quot;streams&quot;][0][&quot;time_base&quot;])
+assert all(x[&quot;pts&quot;] == x[&quot;dts&quot;] == i for i,x in enumerate(p))
+keys = [i for i,x in enumerate(p) if &quot;K&quot; in x[&quot;flags&quot;]]
+assert keys[0] == 0 and tick == Fraction(1, 24)
+print(&quot;keyframe indices&quot;, *keys)
+for mark in [&quot;1.000&quot;, &quot;1.950&quot;, &quot;3.500&quot;, &quot;8.990&quot;]:
+    target = Fraction(mark) // tick
+    assert 0 &lt;= target &lt; len(p)
+    start = keys[bisect_right(keys, target)-1]
+    span = p[start:target+1]
+    video_bytes = sum(int(x[&quot;size&quot;]) for x in span)
+    print(mark, &quot;s | frame&quot;, target, &quot;| decode&quot;, len(span), &quot;| video bytes&quot;, video_bytes)
+print(&quot;worst preceding frames&quot;, max(b-a-1 for a,b in zip(keys, keys[1:]+[len(p)])))
+</code></pre>
+<pre><code class="language-text">keyframe indices 0 24 48 72 96 120 144 168 192
+1.000 s | frame 24 | decode 1 | video bytes 116364
+1.950 s | frame 46 | decode 23 | video bytes 935767
+3.500 s | frame 84 | decode 13 | video bytes 506436
+8.990 s | frame 215 | decode 24 | video bytes 261702
+worst preceding frames 23
+</code></pre>
+<h2>Choosing preview markers</h2>
+<p>Use the whole-second keyframes when the thumbnail only needs to represent a scene. For a client note that points to an exact moment, retain the requested timestamp. If many notes fall within one second, a worker can decode that group once and keep several thumbnails.</p>
+<p>The output counts compressed video packets including the target. Audio, container metadata, network overfetch and decoder caching can change the real cost. Other encodes can reorder frames or use different keyframe spacing, so the assertions deliberately stop on a different timing layout.</p>
+<p><strong>Sources</strong> · <a href="https://deftrouter.com/tools/product-photo-video-ad">Deftrouter product photo to video ad</a> · <a href="https://ffmpeg.org/ffprobe.html">ffprobe packet flags</a> · <a href="https://ffmpeg.org/ffmpeg.html">FFmpeg seeking options</a></p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../video/audio-cut-edges.html">Will an ad loop click or simply restart too abruptly? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/video/timeline-seek-preroll.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>

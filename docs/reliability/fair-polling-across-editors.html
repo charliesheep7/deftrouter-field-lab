@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share six polling slots between three video editors · Deftrouter Field Lab</title><meta name="description" content="One editor has a queue of a hundred jobs. Another is waiting for a single hero shot. Sorting every request by arrival time lets the large project occupy the entire polling worker.">
+<link rel="canonical" href="https://charliesheep7.github.io/deftrouter-field-lab/reliability/fair-polling-across-editors.html"><meta property="og:title" content="Share six polling slots between three video editors"><meta property="og:description" content="One editor has a queue of a hundred jobs. Another is waiting for a single hero shot. Sorting every request by arrival time lets the large project occupy the entire polling worker."><meta property="og:url" content="https://charliesheep7.github.io/deftrouter-field-lab/reliability/fair-polling-across-editors.html">
+<link rel="stylesheet" href="../style.css"><script src="../app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Share six polling slots between three video editors", "description": "One editor has a queue of a hundred jobs. Another is waiting for a single hero shot. Sorting every request by arrival time lets the large project occupy the entire polling worker.", "url": "https://charliesheep7.github.io/deftrouter-field-lab/reliability/fair-polling-across-editors.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Deftrouter", "url": "https://deftrouter.com/"}, "datePublished": "2026-12-27"}</script></head>
+<body><header><a class="brand" href="../">Deft / Field Lab</a><nav><a href="https://deftrouter.com/tools/product-photo-video-ad">Ad editor ↗</a><a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/fair-polling-across-editors.md">GitHub ↗</a></nav></header>
+<main><div class="back"><a href="../#reliability">← All guides</a></div>
+<article><div class="label">Job recovery · English</div><h1>Share six polling slots between three video editors</h1>
+<p>One editor has a queue of a hundred jobs. Another is waiting for a single hero shot. Sorting every request by arrival time lets the large project occupy the entire polling worker.</p>
+<p>In this offline simulation, synthetic project queues compete for six local GET slots. Deftrouter recommends <a href="https://deftrouter.com/help#poll">checking pending video tasks</a> at ten-second intervals. Each task below is already due. New arrivals and future deadlines belong in a separate queue.</p>
+<pre><code class="language-python">from collections import deque
+
+def schedule(per_project, slots):
+    ring = deque((owner, deque(items)) for owner, items in per_project.items())
+    seen = set()
+    selected = []
+    while ring and len(selected) &lt; slots:
+        owner, jobs = ring.popleft()
+        while jobs:
+            job = jobs.popleft()
+            identity = (owner, job)
+            if identity not in seen:
+                seen.add(identity)
+                selected.append(identity)
+                break
+        if jobs:
+            ring.append((owner, jobs))
+    return selected, ring
+
+projects = {
+    &quot;catalog&quot;: [&quot;C1&quot;, &quot;C1&quot;, &quot;C2&quot;, &quot;C3&quot;, &quot;C4&quot;, &quot;C5&quot;],
+    &quot;hero&quot;: [&quot;H1&quot;],
+    &quot;social&quot;: [&quot;S1&quot;, &quot;S2&quot;],
+}
+chosen, remainder = schedule(projects, 6)
+assert [key for _, key in chosen] == [&quot;C1&quot;, &quot;H1&quot;, &quot;S1&quot;, &quot;C2&quot;, &quot;S2&quot;, &quot;C3&quot;]
+assert list(remainder[0][1]) == [&quot;C4&quot;, &quot;C5&quot;]
+print(&quot;poll&quot;, *(key for _, key in chosen))
+print(&quot;carry&quot;, *remainder[0][1])
+</code></pre>
+<pre><code class="language-text">poll C1 H1 S1 C2 S2 C3
+carry C4 C5
+</code></pre>
+<p>The hero shot obtains the second slot. A duplicate entry for C1 consumes no second slot. Persist the ring’s next owner between batches so the same team cannot always go first.</p>
+<p>The slot count is an application choice. Enforce next-eligible timestamps across batches, and scope the deduplication key to the owning account and credential version when task labels can collide. Reuse a status response only for authorized subscribers.</p>
+</article>
+<aside class="next"><span class="label">Read next</span><a href="../reliability/full-response-atomic-replacement.html">What if the server answers a range request with the whole file? →</a>
+<a href="https://github.com/charliesheep7/deftrouter-field-lab/blob/main/reliability/fair-polling-across-editors.md">Markdown source ↗</a></aside></main><footer><span>Published by the <a href="https://deftrouter.com/">Deftrouter</a> team</span><a href="../">Field Lab</a><a href="https://deftrouter.com/help">API guide ↗</a></footer></body></html>
